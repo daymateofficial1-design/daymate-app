@@ -693,6 +693,16 @@ header .next .nxk{color:#e2b25a!important}
 .obsi{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--soft);margin:0 0 6px}.obsi b{font-size:15px}.obsi .btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}.obsi .linkb{align-self:center;margin-top:2px}
 .gG{width:22px;height:22px;border-radius:50%;background:#fff;color:#0a8174;font-weight:800;font-size:14px;display:grid;place-items:center}
 .obor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12.5px;margin:12px 0}.obor:before,.obor:after{content:"";flex:1;height:1px;background:var(--line,#0001)}
+/* v2.17 smooth tick */
+.tl{position:relative}.tl li.ghost{background:var(--card,#fff);list-style:none;box-sizing:border-box}
+/* v2.17 missed sunnah */
+.tl .fold .msc{color:#c2410c}.tag.ms{background:#fdecea;color:#b42318}.msn{color:var(--mut);font-size:12px}.row.missed .nm{color:var(--mut)}.row.missed{opacity:.85}
+/* v2.17 revision marks */
+.tile.rv3 i{background:linear-gradient(#0a6b60,#04423b)}.tile.rv2 i{background:linear-gradient(#0d7f72,#075a51)}
+.tile.rv3:after,.tile.rv2:after,.tile.rv1:after{content:"✓";position:absolute;right:2px;top:0;font-size:8px;font-weight:900;color:#fff;line-height:1.3}.tile.rv1:after{color:#e8c66a}
+.tile.rdue{outline:2.5px solid #f08a24;outline-offset:1px;overflow:visible}.tile.rdue:after{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#f08a24;border:1.5px solid var(--card)}
+.rvban{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff4e8;border:1px solid #f6c48f;border-radius:14px;padding:10px 12px;margin-top:12px;font:inherit;font-size:13px;color:#8a4a0c;cursor:pointer}.rvban b{color:#b45309;display:block}.rvban small{font-size:12px}
+.rvlg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:11.5px;color:var(--mut)}.rvlg span{display:flex;align-items:center;gap:5px}.rvlg b{width:12px;height:12px;border-radius:3px;display:inline-block}.rvlg .rl3{background:#04423b}.rvlg .rl1{background:#11a08f}.rvlg .rld{box-shadow:inset 0 0 0 2px #f08a24}.rvlg .linkb{margin-left:auto}
 </style>
 </head>
 <body>
@@ -774,7 +784,7 @@ header .next .nxk{color:#e2b25a!important}
   </section>
   <section>
     <h2 class="gh">Hifz</h2>
-    <div class="gg"><button class="gr" id="pTgtB"><i class="gi" style="--k:#d97706"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-8-1.500V19c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v14.500"/></svg></i><span class="gt"><b>Daily hifz target</b><small id="pTgtS"></small></span><span class="gv" id="pTgt"></span><span class="gc" aria-hidden="true">›</span></button></div>
+    <div class="gg"><button class="gr" id="pTgtB"><i class="gi" style="--k:#d97706"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-8-1.500V19c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v14.500"/></svg></i><span class="gt"><b>Daily hifz target</b><small id="pTgtS"></small></span><span class="gv" id="pTgt"></span><span class="gc" aria-hidden="true">›</span></button><button class="gr" id="rvRow"><i class="gi" style="--k:#c2410c"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0115.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 01-15.5 6.2L3 16M3 21v-5h5"/></svg></i><span class="gt"><b>Hifz revision</b><small>Revise everything every few days</small></span><span class="gv" id="rvV"></span><span class="gc" aria-hidden="true">›</span></button></div>
   </section>
   <section>
     <h2 class="gh">App</h2>
@@ -799,7 +809,7 @@ header .next .nxk{color:#e2b25a!important}
       <label class="fxrow"><span><b>Greetings</b><small>“MashaAllah!”, “Great job!” when you tick</small></span><input type="checkbox" class="sw" id="fxM"></label>
     </div>
   </section>
-  <p class="credit"><b>DayMate</b> · v2.16<br>Created by S&#97;dikh Cherukode<br>Please make du'a for me 🤲</p>
+  <p class="credit"><b>DayMate</b> · v2.17<br>Created by S&#97;dikh Cherukode<br>Please make du'a for me 🤲</p>
 </div>
 
 <div class="wrap hide" id="vPlan">
@@ -1189,31 +1199,36 @@ function render(){
    rows.push({k:"h:hifz",m:toMin(S.settings.hifzTime||"05:30"),name:"Quran hifz",hz:1,st:dn?1:0,sub:tg0?`${hA0} of ${tg0} ayahs`:`${hA0} ayah${hA0===1?"":"s"} today`})}
   if(S.settings.adh!==false){const am=adhState(D,"m"),ae=adhState(D,"e");rows.push({k:"a:m",m:T.fajr+20,name:"Morning adhkar",adh:"m",c:am,st:am[0]===am[1]?1:0});rows.push({k:"a:e",m:T.asr+30,name:"Evening adhkar",adh:"e",c:ae,st:ae[0]===ae[1]?1:0})}
   const SNP={fs:["fajr","Sunnah"],rz:["dhuhr","Sunnah"],rm:["maghrib","Sunnah"],ri:["isha","Sunnah"],witr:["isha","Witr"]};
-  SN.forEach(([id,nm,f])=>{if(!snOn(id))return;const pp=SNP[id],pr=pp&&rows.find(r=>r.k==="p:"+pp[0]);if(pr){(pr.sn=pr.sn||[]).push({id,lab:pp[1],nm,on:!!D.done["__sn_"+id]});return}rows.push({k:"t:__sn_"+id,m:f(T),name:nm,cat:"Sunnah",st:D.done["__sn_"+id]?1:0,bn:1})});
+  SN.forEach(([id,nm,f])=>{if(!snOn(id))return;const pp=SNP[id],pr=pp&&rows.find(r=>r.k==="p:"+pp[0]);if(pr){(pr.sn=pr.sn||[]).push({id,lab:pp[1],nm,on:!!D.done["__sn_"+id]});return}rows.push({k:"t:__sn_"+id,m:f(T),name:nm,cat:"Sunnah",st:D.done["__sn_"+id]?1:0,bn:1,endW:id==="tah"?T.fajr:id==="duha"?T.dhuhr-5:0})});
   {const rc=RTC();if(rc.on)rows.push({k:"t:__ratib",m:rtTime(T),name:"Ratib al-Haddad",cat:rc.kind==="bonus"?"Sunnah":"Ratib",st:D.done.__ratib?1:0,bn:rc.kind==="bonus",rt:1,rp:rtDone(D)})}
-  if(d.getDay()===5)rows.push({k:"t:__kahf",m:T.sunrise+90,name:"Surah Al-Kahf",cat:"Friday",st:D.done.__kahf?1:0});
+  if(isToday&&S.settings.rvRem!==false){const du=rvDue();if(du.length)rows.push({k:"v:due",m:toMin(S.settings.hifzTime||"05:30")+15,name:"Revision due",rvd:du,st:0,bn:1})}
+  if(d.getDay()===5)rows.push({k:"t:__kahf",m:T.sunrise+90,name:"Surah Al-Kahf",cat:"Friday",st:D.done.__kahf?1:0,endW:T.maghrib});
   dhikrFor(d).forEach((x,i)=>{const n=Math.min(x.n,((D.dk||{})[x.id])|0);rows.push({k:"d:"+x.id,m:-3+i/100,name:x.fixed?`${x.n} ${x.name}`:x.name,dk:x,n,st:n>=x.n?1:0})});
   if(H.m===9){rows.push({k:"t:__fast",m:T.fajr-1,name:"Fasting today",cat:"Ramadan",st:D.done.__fast?1:0});rows.push({k:"t:__tara",m:T.isha+45,name:"Taraweeh",cat:"Ramadan",st:D.done.__tara?1:0})}
   rows.push({k:"g:deed",m:1500,name:"Good deed",gd:1,st:D.deed?1:0,txt:D.deed||""});
   rows.sort((a,b)=>a.m-b.m);
   const now=new Date(),nm=now.getHours()*60+now.getMinutes(),nu=NEWU();
-  const fold=r=>isToday&&r.m<nm&&!r.dk&&!r.gd&&!r.lv&&(r.info||(r.st&&!(r.sn||[]).some(x=>!x.on)));
-  const nFold=rows.filter(r=>fold(r)&&!r.info).length,doFold=nFold>=2;
-  $("tl").innerHTML=(doFold?`<li class="fold" data-fold><span>✓</span><b>${nFold} done earlier today</b><em>${SHOWDONE?"Hide":"Show"}</em></li>`:"")+rows.filter(r=>!(doFold&&!SHOWDONE&&fold(r))).map((r,ri)=>{
+  rows.forEach(r=>{if(!r.st&&r.endW&&(isToday?nm>=r.endW:sel<key(new Date())))r.ms=1});
+  const fold=r=>isToday&&r.m<nm&&!r.dk&&!r.gd&&!r.lv&&(r.info||r.ms||(r.st&&!(r.sn||[]).some(x=>!x.on)));
+  NEXTF=isToday?Math.min(Infinity,...rows.filter(r=>!r.ms&&r.endW>nm&&!r.st).map(r=>r.endW),...rows.filter(r=>(r.st||r.info)&&r.m>nm).map(r=>r.m)):Infinity;
+  const nMs=rows.filter(r=>isToday&&r.ms).length,nFold=rows.filter(r=>fold(r)&&!r.info&&!r.ms).length,doFold=nFold+nMs>=2||nMs>0;
+  $("tl").innerHTML=(doFold?`<li class="fold" data-fold><span>${nFold?"✓":"○"}</span><b>${nFold?nFold+" done earlier today":""}${nFold&&nMs?" · ":""}${nMs?`<span class="msc">${nMs} missed</span>`:""}</b><em>${SHOWDONE?"Hide":"Show"}</em></li>`:"")+rows.filter(r=>!(doFold&&!SHOWDONE&&fold(r))).map((r,ri)=>{
     const past=isToday&&r.m<nm?" past":"";
     if(r.info)return `<li class="row info${past}"><div class="t">${fmt(r.m)}</div><div><div class="nm">${rowIc(r)}${r.name}</div><div class="sub">Fajr time ends</div></div><div></div></li>`;
     if(r.lv)return `<li class="row leave"><div class="t">${fmt(r.m)}</div><div><div class="nm">${rowIc(r)}${esc(r.name)}</div><div class="sub"><span class="tag lv">Leave today</span></div></div><div></div></li>`;
     if(r.adh)return `<li style="--i:${ri}" class="row${past}${r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm">${rowIc(r)}${r.name}</div><div class="sub"><span class="tag">Adhkar</span> ${r.st?"Done. MashaAllah":`${r.c[0]} of ${r.c[1]} done${nu?" · tap to open":""}`}</div></div><button class="${r.st?"chk on":"chk"}" data-adh="${r.adh}" aria-label="Open ${r.name}">${r.st?"✓":""}</button></li>`;
     if(r.dk){const x=r.dk;return `<li style="--i:${ri}" class="row swr${r.st?" done":""}"><div class="t any">Daily</div><div><div class="nm">${rowIc(r)}${esc(r.name)}</div><div class="sub"><span class="tag">Adhkar</span> ${r.st?"Done today. MashaAllah":`${r.n} of ${x.n}`}${r.n?` · <button class="linkb" data-dkm="${x.id}">−1</button>`:""}${x.fri?"":` · <button class="linkb" data-dke="${x.id}">Edit</button>`}</div></div><button class="chk cnt${r.st?" on":""}" data-dk="${x.id}" aria-label="Count ${esc(x.name)}, ${r.n} of ${x.n}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="cr"/><circle cx="22" cy="22" r="19" class="cp" style="stroke-dasharray:${(r.n/x.n*119.4).toFixed(1)} 200"/></svg><span>${r.st?"✓":r.n}</span></button>${x.ar?`<div class="ar" lang="ar" dir="rtl">${esc(x.ar)}</div>`:""}</li>`}
     if(r.gd)return `<li style="--i:${ri}" class="row gdr${r.st?" done":""}"><div class="t any">Daily</div><div><div class="nm">${rowIc(r)}${r.name}</div><div class="sub">${r.st?`<button class="linkb gdt" data-gd>“${esc(r.txt)}”</button>`:"Did something good today? Tick and write it"}</div></div><button class="${r.st?"chk on":"chk"}" data-gd aria-label="Good deed">${r.st?"✓":""}</button></li>`;
+    if(r.rvd)return `<li style="--i:${ri}" class="row${past}"><div class="t">${fmt(r.m)}</div><div><div class="nm">${rowIc({hz:1})}Revision due</div><div class="sub"><span class="tag ms" style="background:#fff0e0;color:#b45309">${r.rvd.length} surah${r.rvd.length>1?"s":""}</span> ${esc(r.rvd.slice(0,3).map(x=>SUR[x-1][0]).join(", "))}${r.rvd.length>3?"…":""} · <button class="linkb" data-rvgo>Open</button></div></div><button class="chk" style="border-color:#f08a24" data-rvgo aria-label="Open revision"></button></li>`;
     if(r.hz)return `<li style="--i:${ri}" class="row${past}${r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm">${rowIc(r)}${r.name}</div><div class="sub"><span class="tag">Quran</span> ${r.sub}${r.st||!nu?"":" · ticks itself when you reach your target"}</div></div><button class="${r.st?"chk on":"chk"}" data-hzgo aria-label="Go to Quran hifz">${r.st?"✓":""}</button></li>`;
     const c=r.pr?(r.st===1?"chk on":r.st===2?"chk late":"chk"):(r.st?"chk on":"chk");
     const lab=r.pr?(r.st===1?"✓":r.st===2?"Late":""):(r.st?"✓":"");
     const bt=r.bn?` <span class="tag bn">Bonus</span>`:"";
-    const sub=r.pr?(r.st===1?"Prayed on time":r.st===2?"Prayed late":((nu?"Tap the circle when prayed":"")+(isToday&&nm<r.end&&nm>=r.m?`${nu?" · ":""}<span class="endt">ends ${fmtTxt(r.end)}</span>`:""))):(r.ex?`<span class="tag mt">${esc(r.cat)}</span>${bt} <button class="btn sm" data-del="${r.k.slice(2)}" style="min-height:28px;padding:0 8px;margin-left:4px">Remove</button>`:`<span class="tag">${esc(r.cat||"")}</span>${bt}${r.rt?(r.st?"":`${r.rp?` ${r.rp} of ${RTB.length}`:""} · <button class="linkb" data-rtb>Read ›</button>`):""}`);
+    const sub=r.ms?`<span class="tag ms">Missed today</span> <span class="msn">time ended ${fmtTxt(r.endW)}</span>`:r.pr?(r.st===1?"Prayed on time":r.st===2?"Prayed late":((nu?"Tap the circle when prayed":"")+(isToday&&nm<r.end&&nm>=r.m?`${nu?" · ":""}<span class="endt">ends ${fmtTxt(r.end)}</span>`:""))):(r.ex?`<span class="tag mt">${esc(r.cat)}</span>${bt} <button class="btn sm" data-del="${r.k.slice(2)}" style="min-height:28px;padding:0 8px;margin-left:4px">Remove</button>`:`<span class="tag">${esc(r.cat||"")}</span>${bt}${r.rt?(r.st?"":`${r.rp?` ${r.rp} of ${RTB.length}`:""} · <button class="linkb" data-rtb>Read ›</button>`):""}`);
     const snh=r.sn?`<div class="snw">${r.sn.map(x=>`<button class="snc${x.on?" on":""}" data-k="t:__sn_${x.id}" aria-label="${esc(x.nm)}">${x.on?"✓":"○"} ${x.lab}</button>`).join("")}</div>`:"";
-    return `<li style="--i:${ri}" class="row${r.pr?" pr":""}${r.bn?" bonus":""}${past}${!r.pr&&r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm"${r.rt?" data-rtb":""}>${rowIc(r)}${esc(r.name)}</div>${sub?`<div class="sub">${sub}</div>`:""}${snh}</div><button class="${c}" data-k="${r.k}" aria-label="Mark ${esc(r.name)}">${lab}</button></li>`;
+    return `<li style="--i:${ri}" class="row${r.pr?" pr":""}${r.bn?" bonus":""}${r.ms?" missed":""}${past}${!r.pr&&r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm"${r.rt?" data-rtb":""}>${rowIc(r)}${esc(r.name)}</div>${sub?`<div class="sub">${sub}</div>`:""}${snh}</div><button class="${c}" data-k="${r.k}" aria-label="Mark ${esc(r.name)}">${lab}</button></li>`;
   }).join("");
+  {const vis=rows.filter(r=>!(doFold&&!SHOWDONE&&fold(r))),L=[...$("tl").children].filter(li=>!li.hasAttribute("data-fold"));L.forEach((li,i)=>{if(vis[i])li.dataset.rk=vis[i].k})}
   // meters
   const pOn=PR.filter(([k])=>D.p[k]===1).length;
   const hA=(D.hifz||[]).reduce((a,h)=>a+h.b-h.a+1,0),tg=Math.max(0,+S.settings.target||0);
@@ -1229,6 +1244,22 @@ function render(){
   try{checkBadges()}catch(e){}
   renderHifz(D,hA,tg);renderWeek();renderQuran();renderPlan();renderMe();renderScreen();tick();
 }
+// ---- v2.17 hifz revision marks ----
+const DN=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const RVN=()=>+((S.settings||{}).rvN)||8;
+function rvMark(s,a,b,dn){dn=dn==null?DN(new Date()):dn;S.rvd=Object.assign({},S.rvd);const L=(S.rvd[s]||[]).filter(r=>!(r[0]>=a&&r[1]<=b&&r[2]<=dn));L.push([a,b,dn]);S.rvd[s]=L}
+function rvState(s){const L=(S.rvd||{})[s];if(!L||!L.length)return null;const A=M.arr[s-1],n=SUR[s-1][1];let old=Infinity,any=false;
+  for(let i=1;i<=n;i++){if(!A[i])continue;let best=-1;for(const r of L)if(i>=r[0]&&i<=r[1]&&r[2]>best)best=r[2];if(best<0)continue;any=true;if(best<old)old=best}
+  if(!any)return null;const age=DN(new Date())-old,N=RVN();return {age,due:age>=N,lv:age>=N?0:age<=Math.floor(N/3)?3:age<=Math.floor(N*2/3)?2:1}}
+function rvDue(){const o=[];for(let s=1;s<=114;s++){const r=rvState(s);if(r&&r.due)o.push(s)}return o}
+function rvSheet(){const N=RVN(),on=S.settings.rvRem!==false;
+  sheet(`<h3>Hifz revision</h3><p class="sub" style="margin-top:-6px">Mark what you revised in the Quran tab (tap a surah → ✓ Revised today). It turns dark green with ✓, gets lighter each day, and after the days you choose it shows an orange "Revision due" mark.</p>
+  <p class="lbl" style="margin:12px 2px 6px">Revise everything every</p><div class="chips" id="rvN">${[5,7,8,10,14].map(v=>`<button type="button" class="ahc${v===N?" on":""}" data-v="${v}">${v} days</button>`).join("")}</div>
+  <div class="gg" style="margin-top:14px"><label class="gr"><span class="gt"><b>Remind me in Today's plan</b><small>Shows "Revision due" when a surah needs it</small></span><input type="checkbox" class="sw" id="rvR"${on?" checked":""}></label></div>
+  <button class="btn pri full" data-close style="margin-top:14px">Done</button>`);
+  $("rvN").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;S.settings.rvN=+b.dataset.v;$("rvN").querySelectorAll(".ahc").forEach(x=>x.classList.toggle("on",x===b));save();render();fx("tap")};
+  $("rvR").onchange=e=>{S.settings.rvRem=e.target.checked;save();render()}}
+let NEXTF=Infinity;
 const NEWU=()=>Object.keys(S.days||{}).length<=3;
 function renderHifz(D,hA,tg){
   const s=+S.cur.s||1,n=SUR[s-1][1],from=nextAyah(M,s),L=tg?(tg-hA>0?tg-hA:tg):lastLen(),to=Math.min(n,from+L-1),C=2*Math.PI*30,pct=tg?Math.min(1,hA/tg):hA?1:0;
@@ -1307,12 +1338,22 @@ function qiblaSheet(){const st=S.settings,q=qiblaDeg(+st.lat,+st.lng),o=$("qbo")
   <div class="qbk" id="qOk">Finding the compass…</div>
   <div class="qbt" id="qNote">From ${esc(st.city==="gps"?(st.place||"your location"):st.city)}. Hold the phone flat. The red needle points to the Kaaba. If it seems wrong, move the phone in a figure 8.</div></div>`;
   o.classList.add("open");o.setAttribute("aria-hidden","false");fx("tap");
-  const rot=$("qRot");let got=false;const on=e=>{let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;got=true;rot.style.transform=`rotate(${-h}deg)`;
-    const d=((q-h)%360+540)%360-180,ok=Math.abs(d)<6,k=$("qOk");k.classList.toggle("on",ok);k.textContent=ok?"✓ You are facing the Qibla":d>0?`Turn right ${Math.round(d)}°`:`Turn left ${Math.round(-d)}°`};
-  const ev="ondeviceorientationabsolute" in window?"deviceorientationabsolute":"deviceorientation";addEventListener(ev,on);
-  setTimeout(()=>{if(!got&&$("qOk")){$("qOk").textContent="No compass found";$("qNote").textContent="Face "+Math.round(q)+"° from north. Use a compass app or the sun to find north."}},2500);
+  const rot=$("qRot");let got=false,cur=null;
+  const apply=(h,acc)=>{got=true;if(cur===null)cur=h;else cur+=((h-cur)%360+540)%360-180;rot.style.transform=`rotate(${-cur}deg)`;
+    const d=((q-h)%360+540)%360-180,ok=Math.abs(d)<5,k=$("qOk");if(!k)return;k.classList.toggle("on",ok);k.textContent=ok?"✓ You are facing the Qibla":d>0?`Turn right ${Math.round(d)}°`:`Turn left ${Math.round(-d)}°`;
+    if(ok&&!apply.buzz){apply.buzz=1;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}if(!ok)apply.buzz=0;
+    const n=$("qNote");if(n)n.textContent=acc!=null&&acc<=1?"The compass needs calibrating. Move the phone slowly in a figure 8 a few times, away from metal and magnets.":"Hold the phone flat, away from metal and magnets. The red needle points to the Kaaba."};
+  let ev=null,on=null,native=false;
+  if(APP&&window.Android.compassStart){window.onCompass=(h,acc)=>apply(h,acc);native=!!window.Android.compassStart(+st.lat,+st.lng);
+    if(!native){$("qOk").textContent="No compass in this phone";$("qNote").textContent="Face "+Math.round(q)+"° from north. Use a compass app or the sun to find north."}}
+  else{on=e=>{let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha+((screen.orientation&&screen.orientation.angle)||0))%360;if(h!=null)apply(h,null)};
+    const start=()=>{ev="ondeviceorientationabsolute" in window?"deviceorientationabsolute":"deviceorientation";addEventListener(ev,on)};
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){$("qOk").innerHTML=`<button class="linkb" id="qPerm" style="color:inherit">Tap to start the compass</button>`;$("qPerm").onclick=()=>DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted"){start();$("qOk").textContent="Finding the compass…"}else $("qOk").textContent="Compass permission was not given"}).catch(()=>{})}
+    else start();
+    setTimeout(()=>{if(!got&&$("qOk")&&!$("qPerm")){$("qOk").textContent="No compass found";$("qNote").textContent="Face "+Math.round(q)+"° from north. Use a compass app or the sun to find north."}},3000)}
   o.onclick=e=>{if(e.target.closest("[data-qbx]"))closeQibla()};
-  const mo=new MutationObserver(()=>{if(!o.classList.contains("open")){removeEventListener(ev,on);mo.disconnect()}});mo.observe(o,{attributes:true,attributeFilter:["class"]})}
+  const vis=()=>{if(!o.classList.contains("open"))return;if(native&&!document.hidden)window.Android.compassStart(+st.lat,+st.lng)};document.addEventListener("visibilitychange",vis);
+  const mo=new MutationObserver(()=>{if(!o.classList.contains("open")){if(ev)removeEventListener(ev,on);if(native)try{window.Android.compassStop()}catch(e){}document.removeEventListener("visibilitychange",vis);mo.disconnect()}});mo.observe(o,{attributes:true,attributeFilter:["class"]})}
 function closeQibla(){const o=$("qbo");o.classList.remove("open");o.setAttribute("aria-hidden","true")}
 function revFlat(){const f=[];for(let s=1;s<=114;s++){const A=M.arr[s-1];for(let a=1;a<=SUR[s-1][1];a++)if(A[a])f.push([s,a])}return f}
 function revPortion(D){const n=S.settings.revN===undefined?20:+S.settings.revN;if(!n||!M.total)return null;const F=revFlat(),L=F.length;if(!L)return null;
@@ -1340,7 +1381,12 @@ function renderQuran(){
   countTo($("qTot"),M.total,v=>v.toLocaleString("en-IN"));
   const tk=key(new Date()),td=peek(tk).hifz||[],tset={};td.forEach(h=>tset[h.s]=(tset[h.s]||0)+h.b-h.a+1);
   const tsum=Object.values(tset).reduce((a,b)=>a+b,0);$("qToday").classList.toggle("hide",!tsum);$("qToday").textContent="+"+tsum+" today";
-  $("tiles").innerHTML=SUR.map((x,i)=>{const c=M.cnt[i],p=c/x[1];return `<button style="--i:${i}" class="tile${p===1?" full":p>0?" part":""}${tset[i+1]?" today":""}" data-s="${i+1}" title="${i+1}. ${x[0]}: ${c}/${x[1]}"><i style="height:${p*100}%"></i><span>${i+1}</span></button>`}).join("");
+  const RS=SUR.map((x,i)=>rvState(i+1)),nDue=RS.filter(r=>r&&r.due).length;
+  $("tiles").innerHTML=SUR.map((x,i)=>{const c=M.cnt[i],p=c/x[1],r=RS[i];return `<button style="--i:${i}" class="tile${p===1?" full":p>0?" part":""}${tset[i+1]?" today":""}${r?(r.due?" rdue":" rv"+r.lv):""}" data-s="${i+1}" title="${i+1}. ${x[0]}: ${c}/${x[1]}${r?(r.due?" · revision due":" · revised "+(r.age?r.age+" days ago":"today")):""}"><i style="height:${p*100}%"></i><span>${i+1}</span></button>`}).join("");
+  {let bn=$("rvBan");if(!bn){bn=document.createElement("button");bn.id="rvBan";bn.className="rvban";$("tiles").before(bn);bn.onclick=()=>{const d=rvDue();if(d.length)surahSheet(d[0])}}
+   bn.classList.toggle("hide",!nDue);bn.innerHTML=nDue?`<span>🔁</span><span><b>${nDue} surah${nDue>1?"s":""} need${nDue>1?"":"s"} revision</b><small>Last revised more than ${RVN()} days ago · tap to start</small></span>`:"";
+   let lg=$("rvLg");if(!lg){lg=document.createElement("div");lg.id="rvLg";lg.className="rvlg";$("tiles").after(lg)}
+   lg.classList.toggle("hide",!RS.some(Boolean));lg.innerHTML=`<span><b class="rl3"></b>Revised recently ✓</span><span><b class="rl1"></b>Getting old</span><span><b class="rld"></b>Revision due</span><button class="linkb" id="rvSet">Every ${RVN()} days</button>`;$("rvSet").onclick=rvSheet}
   $("qPct").textContent="("+(M.total/TOTAL*100).toFixed(1)+"%)";
   $("qBar").style.width=M.total/TOTAL*100+"%";
   const full=M.cnt.filter((c,i)=>c===SUR[i][1]).length;
@@ -1542,7 +1588,7 @@ setInterval(()=>{if(!document.hidden&&APP&&scState!=="denied")pullUsage(true)},5
 function renderPlan(){
   $("items").innerHTML=S.items.length?S.items.slice().sort((a,b)=>toMin(a.time)-toMin(b.time)).map(i=>`<button class="it" data-it="${i.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left"><span class="t">${fmt(toMin(i.time))}</span><div><b>${esc(i.name)}</b><div class="sub">${i.days.length===7?"Every day":i.days.slice().sort().map(x=>WD[x]).join(", ")} · ${esc(i.cat||"")}${i.opt?' · <span class="tag bn" style="margin:0">Bonus</span>':""}</div></div><span class="sub">Edit</span></button>`).join(""):`<div class="empty"><i>🗓️</i><b>No routine items yet</b><small>Add things you do every day, like a class or the gym.</small><button class="btn pri" data-addi>+ Add to routine</button></div>`;
   $("dkList").innerHTML=S.dhikr.length?S.dhikr.map(x=>`<div class="dkr" data-id="${x.id}"><span class="drh" aria-label="Hold and move">⋮⋮</span><button class="it" data-dkp="${x.id}" style="flex:1;background:none;border:0;text-align:left"><span class="t" style="font-size:15px">${x.n}×</span><div><b>${esc(x.name)}</b><div class="sub" dir="rtl" style="text-align:right">${esc(x.ar||"")}</div></div><span class="sub">Edit</span></button></div>`).join(""):`<div class="empty"><i>📿</i><b>No dhikr counters yet</b><small>Add a dhikr to count it every day.</small><button class="btn pri" data-adddk>+ Add dhikr</button></div>`;$("dkNote").classList.toggle("hide",S.dhikr.length<2);
-  $("snV").textContent=SN.filter(([id])=>snOn(id)).length+" on";{const rc=RTC();$("rtV").textContent=rc.on?(rc.kind==="bonus"?"Bonus":"Daily"):"Off"}
+  $("snV").textContent=SN.filter(([id])=>snOn(id)).length+" on";$("rvV").textContent=RVN()+" days";{const rc=RTC();$("rtV").textContent=rc.on?(rc.kind==="bonus"?"Bonus":"Daily"):"Off"}
   const cn=c=>S.items.filter(i=>i.cat===c).length;
   $("cats").innerHTML=S.cats.map((c,i)=>`<button data-cat="${i}">${esc(c)}<small>${cn(c)}</small></button>`).join("")+`<button class="add" id="catAdd">+ New category</button>`;
   const st=S.settings;
@@ -2173,7 +2219,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.16",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.17",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
@@ -2379,6 +2425,7 @@ function tick(){
   const left=Math.round(m-nm),h=Math.floor(left/60),mi=left%60;
   $("nxT").innerHTML=fmt(m%1440);
   $("nxL").innerHTML=(left<=15?`<span class="soon"></span>`:"")+`in ${h?h+" h ":""}${mi} min`;$("nxK").textContent="Next prayer · "+lab;
+  if(nm>=NEXTF&&!document.hidden&&!$("vToday").classList.contains("hide")&&!$("sheet").classList.contains("open")&&sel===key(now)){NEXTF=Infinity;const sn=flipSnap();render();flipPlay(sn,null)}
   PR.forEach(([k,n])=>{const tag=key(now)+k;if(nm>=tt[k]&&nm<tt[k]+1&&lastAlert!==tag){lastAlert=tag;toast("It's time for "+n,6000)}});
 }
 setInterval(tick,20000);
@@ -2425,6 +2472,15 @@ function cheer(el,k,x){if((S.settings.fx||{}).msg===false||!el)return;const L=CH
   const base=getComputedStyle(c).transform;
   if(RM){setTimeout(()=>c.remove(),1800);return}
   c.animate([{opacity:0,translate:"0 10px",scale:.7},{opacity:1,translate:"0 0",scale:1.05,offset:.15},{opacity:1,translate:"0 -4px",scale:1,offset:.8},{opacity:0,translate:"0 -26px",scale:.95}],{duration:1900,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove()}
+function flipSnap(){const tl=$("tl"),t0=tl.getBoundingClientRect().top,m=new Map();if(RM)return {m,t0};tl.querySelectorAll("li[data-rk]").forEach(li=>m.set(li.dataset.rk,{top:li.getBoundingClientRect().top-t0,h:li.offsetHeight,el:li.cloneNode(true)}));return {m,t0}}
+function flipPlay(sn,tk){if(RM||!sn.m.size)return;const tl=$("tl"),t0=tl.getBoundingClientRect().top,seen=new Set(),E="transform .5s cubic-bezier(.2,.8,.2,1) .15s";
+  tl.querySelectorAll("li[data-rk]").forEach(li=>{const o=sn.m.get(li.dataset.rk);if(!o)return;seen.add(li.dataset.rk);const dy=o.top-(li.getBoundingClientRect().top-t0);if(Math.abs(dy)<1)return;
+    li.style.transition="none";li.style.transform=`translateY(${dy}px)`;li.style.position="relative";li.style.zIndex=li.dataset.rk===tk?2:1;requestAnimationFrame(()=>requestAnimationFrame(()=>{li.style.transition=E;li.style.transform="";setTimeout(()=>{li.style.transition="";li.style.zIndex="";li.style.position=""},720)}))});
+  const fd=tl.querySelector("[data-fold]"),fy=fd?fd.getBoundingClientRect().top-t0:0;
+  sn.m.forEach((o,k)=>{if(seen.has(k))return;const g=o.el;g.removeAttribute("data-rk");g.classList.add("ghost");g.style.cssText=`position:absolute;left:0;right:0;top:${o.top}px;height:${o.h}px;z-index:3;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.2,1) .15s,opacity .5s ease .2s`;
+    if(k===tk){const c=g.querySelector(".chk");if(c){c.classList.add("on");c.textContent="✓"}}
+    tl.appendChild(g);requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translateY(${fy-o.top}px) scale(.94)`;g.style.opacity="0"}));setTimeout(()=>g.remove(),800)});
+  if(fd){fd.classList.remove("pop");void fd.offsetWidth;fd.classList.add("pop")}}
 function popEl(sel){const e=document.querySelector(sel);if(e){e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}
 let tT;function toast(t,ms){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("show"),ms||2200)}
 
@@ -2456,10 +2512,12 @@ function itemSheet(it){
 function surahSheet(s){
   const [nm,n]=SUR[s-1],c=M.cnt[s-1],from=nextAyah(M,s);
   const hist=[];Object.keys(S.days).sort().reverse().forEach(k=>(S.days[k].hifz||[]).forEach(h=>{if(h.s===s)hist.push([k,h])}));
-  sheet(`<h3>${s}. ${nm}</h3><p class="sub" style="margin-top:-6px">${n} ayahs · <b>${c}</b> memorised${c===n?" · complete":""}</p>
+  const rs=rvState(s);
+  sheet(`<h3>${s}. ${nm}</h3><p class="sub" style="margin-top:-6px">${n} ayahs · <b>${c}</b> memorised${c===n?" · complete":""}${rs?` · revised ${rs.age?rs.age+" days ago":"today"}${rs.due?' <b style="color:#c2410c">· due</b>':""}`:""}</p>
   <div class="qb" style="height:8px;margin:-2px 0 14px"><i style="width:${c/n*100}%"></i></div><div class="stack">
   <div class="grid2"><label>From ayah<input id="sA" type="number" inputmode="numeric" min="1" max="${n}" value="${c===n?1:from}"></label><label>To ayah<input id="sB" type="number" inputmode="numeric" min="1" max="${n}" value="${c===n?n:Math.min(n,from+(+S.settings.target||lastLen())-1)}"></label></div>
-  <button class="btn pri full" id="sD">Memorised today</button>
+  ${c?`<button class="btn pri full" id="sR">✓ Revised today</button>`:""}
+  <button class="btn ${c?"":"pri "}full" id="sD">Memorised today</button>
   <button class="btn full" id="sM">I knew these before (old hifz)</button>
   <button class="btn full" id="sW">Whole surah already memorised</button>
   <button class="btn full" id="sT">Make this my current surah</button>
@@ -2469,6 +2527,8 @@ function surahSheet(s){
   const rng=()=>{let a=Math.max(1,Math.min(n,+$("sA").value|0)),b=Math.max(a,Math.min(n,+$("sB").value|0));return [a,b]};
   const fin=msg=>{const was=c===n;save();close();render();toast(msg,3500);if(!was&&M.cnt[s-1]===n){burst($("qTot"),1);if(S.cur.s===s){S.cur.s=suggest(M);save();render()}}};
   const add=(a,b)=>{S.manual[s]=mergeR((S.manual[s]||[]).concat([[a,b]]));fin(`${nm} ${a}–${b} added · Quran now ${memo().total.toLocaleString("en-IN")}`)};
+  if($("sR")){if(c&&rs&&rs.due||c===n){$("sA").value=1;$("sB").value=n}
+    $("sR").onclick=()=>{let [a,b]=rng();const A=M.arr[s-1];let k=0;for(let i=a;i<=b;i++)if(A[i])k++;if(!k){toast("These ayahs are not marked as memorised yet");return}rvMark(s,a,b);const D=day(key(new Date()));D.rev=true;save();close();render();toast(`✓ ${nm} ${a}–${b} revised. It will be due again in ${RVN()} days`,3500);fx("tick")}}
   $("sD").onclick=()=>{const [a,b]=rng();day(key(new Date())).hifz.push({s,a,b});S.cur.s=s;S.cur.picked=1;fin(`+${b-a+1} ayahs today in ${nm}`)};
   $("sT").onclick=()=>{S.cur.s=s;S.cur.picked=1;save();close();show("Today");render()};
   $("sM").onclick=()=>{const [a,b]=rng();add(a,b)};
@@ -2653,7 +2713,7 @@ $("dkList").addEventListener("click",e=>{if(e.target.closest("[data-adddk]"))dhi
 $("items").addEventListener("click",e=>{if(e.target.closest("[data-addi]"))$("addI").click()});
 $("snRow").onclick=()=>{const o=$("snBox").classList.toggle("hide");$("snRow").classList.toggle("open",!o)};
 $("ptRow").onclick=()=>{const o=$("ptAdv").classList.toggle("hide");$("ptRow").classList.toggle("open",!o)};
-$("adEdB").onclick=()=>adhEdit("m");$("rtR").onclick=()=>ratibSheet();
+$("adEdB").onclick=()=>adhEdit("m");$("rtR").onclick=()=>ratibSheet();$("rvRow").onclick=()=>rvSheet();
 $("rtb").addEventListener("click",e=>{if(e.target.closest("[data-rtx]")){closeRatib();return}
   if(e.target.closest("[data-rgo]")){const f=RTB.findIndex((p,i)=>((peek(sel).rtb||{})[i]|0)<p[2]);const el=$("rp"+Math.max(0,f));el&&el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});return}
   if(e.target.closest("[data-rall]")){ratibFinish();return}
@@ -2674,6 +2734,7 @@ $("tl").onclick=e=>{
     if((D.dk[x.id]|0)>=x.n){fx("count");return}D.dk[x.id]=(D.dk[x.id]|0)+1;save();render();const nb=document.querySelector(`button[data-dk="${x.id}"]`);
     if(D.dk[x.id]>=x.n){burst(nb,1);fx("dkdone");cheer(nb,"dk",esc(x.name))}else{fx("count");popEl(`button[data-dk="${x.id}"]`)}return}}
   if(e.target.closest("[data-rtb]")){openRatib();return}
+  if(e.target.closest("[data-rvgo]")){const d=rvDue();show("Quran");if(d.length)setTimeout(()=>surahSheet(d[0]),300);return}
   if(e.target.closest("[data-gd]")){deedSheet();return}
   {const a=e.target.closest("[data-adh]");if(a){adhSheet(a.dataset.adh);return}}
   if(e.target.closest("[data-hzgo]")){$("hifz").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});popEl(".hz .ring");return}
@@ -2683,7 +2744,9 @@ $("tl").onclick=e=>{
   const [t,id]=b.dataset.k.split(":"),D=day(sel);
   if(t==="p"){D.p[id]=((D.p[id]||0)+1)%3;if(!D.p[id])delete D.p[id]}
   else{D.done[id]=!D.done[id];if(!D.done[id])delete D.done[id]}
-  const tdBefore=[$("mT").textContent.split("/")];save();render();popEl(`[data-k="${b.dataset.k}"]`);
+  const tdBefore=[$("mT").textContent.split("/")];save();
+  {const on=t==="p"?D.p[id]:D.done[id];b.classList.toggle("on",on===1||on===true);b.classList.toggle("late",on===2);b.textContent=on===1||on===true?"✓":on===2?"Late":"";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  const sn=flipSnap();render();flipPlay(sn,b.dataset.k);popEl(`[data-k="${b.dataset.k}"]`);
   const nb=document.querySelector(`[data-k="${b.dataset.k}"]`);
   if(t==="p"){if(D.p[id]===1&&PR.every(([k])=>D.p[k]===1)){burst(nb,1);fx("win");cheer(nb,"allpray")}else if(D.p[id]===1){burst(nb);fx("pray");cheer(nb,"pray")}else if(D.p[id]===2){burst(nb);fx("late");cheer(nb,"late")}else fx("untick")}
   else if(D.done[id]){const m=$("mT").textContent.match(/^(\d+)\/(\d+)/);if(m&&+m[2]>0&&m[1]===m[2]&&!document.querySelector(`[data-k="${b.dataset.k}"]`).closest(".bonus,.snc")){burst(nb,1);fx("win");cheer(nb,"all")}else{burst(nb);fx("tick");cheer(nb,"task")}}
@@ -2691,7 +2754,7 @@ $("tl").onclick=e=>{
 };
 $("hifz").addEventListener("change",e=>{
   if(e.target.id==="hS"){S.cur.s=+e.target.value;S.cur.picked=1;save();render()}
-  if(e.target.id==="rev"){const D=day(sel),rp=revPortion(D);if(rp){if(e.target.checked){if(D.revp===undefined)D.revp=rp.p;S.revPtr=(D.revp+rp.n)%rp.L}else if(D.revp!==undefined){S.revPtr=D.revp}}D.rev=e.target.checked;save();render();if(D.rev){burst($("rev"));fx("tick");cheer($("rev"),"task")}else fx("untick")}
+  if(e.target.id==="rev"){const D=day(sel),rp=revPortion(D);if(rp){if(e.target.checked){if(D.revp===undefined)D.revp=rp.p;S.revPtr=(D.revp+rp.n)%rp.L;try{const F=revFlat();for(let i=0;i<rp.n;i++){const [ss,aa]=F[(D.revp+i)%F.length];rvMark(ss,aa,aa)}}catch(er){}}else if(D.revp!==undefined){S.revPtr=D.revp}}D.rev=e.target.checked;save();render();if(D.rev){burst($("rev"));fx("tick");cheer($("rev"),"task")}else fx("untick")}
 });
 $("hifz").addEventListener("click",e=>{
   const x=e.target.closest("[data-hx]");
