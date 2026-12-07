@@ -752,7 +752,7 @@ header .next .nxk{color:#e2b25a!important}
       <label class="fxrow"><span><b>Greetings</b><small>“MashaAllah!”, “Great job!” when you tick</small></span><input type="checkbox" class="sw" id="fxM"></label>
     </div>
   </section>
-  <p class="credit"><b>DayMate</b> · v2.14<br>Created by S&#97;dikh Cherukode<br>Please make du'a for me 🤲</p>
+  <p class="credit"><b>DayMate</b> · v2.15<br>Created by S&#97;dikh Cherukode<br>Please make du'a for me 🤲</p>
 </div>
 
 <div class="wrap hide" id="vPlan">
@@ -1565,17 +1565,37 @@ async function afterRestore(){try{await loadMyUname();await profilePush(true)}ca
 function restoreChoice(r){const when=new Date(r.ts).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
   sheet(`<h3>Backup found in your account</h3><p class="sub">Saved ${when}${r.dev?" from "+esc(r.dev):""}. Which data do you want to keep?</p><div class="stack">
   <button class="btn pri full" id="rcC">Use the backup from my account</button><button class="btn full" id="rcL">Keep this phone's data</button></div>`);
-  $("rcC").onclick=()=>{try{const o=JSON.parse(r.json);if(o&&o.v===1){S=o;fixS();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}close();render();syncAlarms();toast("Backup restored ✓");afterRestore()}}catch(e){toast("That backup could not be read")}};
-  $("rcL").onclick=()=>{close();cloudPush(true);toast("This phone's data is now saved to your account");afterRestore()}}
-function signOut(){if(!confirmTap($("acOut").querySelector("b")||$("acOut")))return;setAU(null);FR.chats=[];FR.req=[];renderAcct();if($("fr").classList.contains("open"))renderFr();toast("Signed out. Your data stays on this phone.")}
+  $("rcC").onclick=()=>{try{const o=JSON.parse(r.json);if(o&&o.v===1){S=o;fixS();try{localStorage.setItem(SBK(),r.json)}catch(e){};try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}close();render();syncAlarms();toast("Backup restored ✓");afterRestore()}}catch(e){toast("That backup could not be read")}};
+  $("rcL").onclick=()=>{close();try{localStorage.setItem(SBK(),r.json)}catch(e){};cloudPush(true);toast("This phone's data is now saved to your account");afterRestore()}}
+function signOut(){if(!confirmTap($("acOut").querySelector("b")||$("acOut")))return;try{localStorage.removeItem(SBK())}catch(e){}setAU(null);FR.chats=[];FR.req=[];renderAcct();if($("fr").classList.contains("open"))renderFr();toast("Signed out. Your data stays on this phone.")}
 function confirmTap(b){if(!b)return true;if(b.dataset.sure){return true}b.dataset.sure=1;const o=b.textContent;b.textContent="Tap again to confirm";setTimeout(()=>{b.dataset.sure="";b.textContent=o},3000);return false}
 // ---- backup ----
 let cpT=null,cpBusy=false;
-function cloudSoon(){if(!signedIn())return;clearTimeout(cpT);cpT=setTimeout(()=>cloudPush(),60000)}
-async function cloudPush(force){if(!signedIn()||cpBusy)return;if(!force&&AU.lastBk&&Date.now()-AU.lastBk<(DV.on?6*36e5:6e5))return;cpBusy=true;try{let j=JSON.stringify(S);
-  if(j.length>900000){const c=JSON.parse(j);const ks=Object.keys(c.screen||{}).sort();while(JSON.stringify(c).length>900000&&ks.length)delete c.screen[ks.shift()];j=JSON.stringify(c)}
-  const dev=(navigator.userAgent.match(/;\s*([^;)]+?)\s+Build\//)||[])[1]||"phone";
-  await fsSet(`users/${AU.uid}/backup/main`,{json:j,ts:S.ts||Date.now(),dev:dev.slice(0,40)});AU.lastBk=Date.now();LKS(AK,AU);renderAcct()}catch(e){}finally{cpBusy=false}}
+function cloudSoon(){syncSoon()}
+async function cloudPush(){return cloudSync()}
+// ---- v2.15 live sync between phone and web (same account): 3-way merge, nothing is lost ----
+let syB=false,syAgain=false,syT=null;
+const SBK=()=>"dm-sb-"+AU.uid,isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function deq(a,b){if(a===b)return true;if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;const ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;for(const k of ka)if(!(k in b)||!deq(a[k],b[k]))return false;return true}
+function m3(b,l,r,ln){if(deq(l,r))return l;if(deq(l,b))return r;if(deq(r,b))return l;
+  if(isO(l)&&isO(r)){const o={},bb=isO(b)?b:{};for(const k of new Set(Object.keys(l).concat(Object.keys(r)))){const v=m3(bb[k],l[k],r[k],ln);if(v!==undefined)o[k]=v}return o}return ln?l:r}
+function syncSoon(ms){if(!signedIn())return;clearTimeout(syT);syT=setTimeout(()=>cloudSync(),ms==null?4000:ms)}
+async function cloudSync(){if(!signedIn())return false;if(syB){syAgain=true;return false}syB=true;let ok=false,chg=false;
+  try{for(let n=0;n<3&&!ok;n++){const P=`users/${AU.uid}/backup/main`,raw=await fs("GET",P),rem=raw?docObj(raw):null,ut=raw&&raw.updateTime;
+    let R=null;try{R=rem&&rem.json?JSON.parse(rem.json):null}catch(e){}if(R&&R.v!==1)R=null;
+    let base;try{base=JSON.parse(localStorage.getItem(SBK())||"null")||undefined}catch(e){}
+    if(!base&&R&&AU.lastBk&&(rem.ts||0)<=AU.lastBk+5000)base=R;
+    if(R&&!deq(S,R)){const M=m3(base,S,R,(S.ts||0)>=(rem.ts||0));M.screen=APP?S.screen:(R.screen||S.screen);M.ts=Math.max(S.ts||0,rem.ts||0);
+      if(!deq(M,S)){S=M;fixS();chg=true;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}}
+    let j;if(!R||!deq(S,R)){j=JSON.stringify(S);
+      if(j.length>900000){const c=JSON.parse(j);const ks=Object.keys(c.screen||{}).sort();while(JSON.stringify(c).length>900000&&ks.length)delete c.screen[ks.shift()];j=JSON.stringify(c)}
+      const dev=(APP?(navigator.userAgent.match(/;\s*([^;)]+?)\s+Build\//)||[])[1]||"phone":"web");
+      try{await fs("PATCH",P,{fields:fv({json:j,ts:S.ts||Date.now(),dev:dev.slice(0,40)}).mapValue.fields},ut?"currentDocument.updateTime="+encodeURIComponent(ut):"currentDocument.exists=false")}
+      catch(e){if(e.code===400||e.code===409||e.code===412)continue;throw e}}
+    else j=rem.json;
+    try{localStorage.setItem(SBK(),j)}catch(e){}AU.lastBk=Date.now();LKS(AK,AU);ok=true}}
+  catch(e){}finally{syB=false;if(chg){try{render();syncAlarms()}catch(e){}}if(ok)try{renderAcct()}catch(e){}if(syAgain){syAgain=false;syncSoon(800)}}return ok}
+setInterval(()=>{if(!document.hidden&&signedIn())cloudSync()},30000);setTimeout(()=>{if(signedIn())cloudSync()},2500);
 
 // ---- v2.11 Google Drive backup (each user's own Drive, hidden app folder) ----
 const DVK="dm-drive";let DV=LK(DVK,{});const dvSave=()=>LKS(DVK,DV);
@@ -1995,7 +2015,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.14",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.15",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
@@ -2591,10 +2611,10 @@ $("bkL").onclick=e=>{
   if(!o||o.v!==1||!o.days){toast("That text is not a valid backup");return}
   if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Tap again: replace everything";return}
   S=o;fixS();save();render();e.target.dataset.sure="";e.target.textContent="Load pasted backup";toast("Backup loaded")};
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();try{dvAuto()}catch(e){}try{if(signedIn()){cloudPush();profilePush().catch(()=>{})}}catch(e){}return}try{frPoll(true)}catch(e){}if(!unlocking&&hiddenAt&&Date.now()-hiddenAt>60000)lockNow();if(!document.hidden){render();pullUsage(true);locTick(true)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();try{dvAuto()}catch(e){}try{if(signedIn()){cloudPush();profilePush().catch(()=>{})}}catch(e){}return}try{frPoll(true)}catch(e){}if(!unlocking&&hiddenAt&&Date.now()-hiddenAt>60000)lockNow();if(!document.hidden){render();pullUsage(true);locTick(true);try{cloudSync()}catch(e){}}});
 $("scMiniB").onclick=()=>show("Screen");
 
-window.__dm={get frPage(){return frPage},get REPLY(){return REPLY},get MUTE(){return MUTE},checkUpd,toggleRx,msgSheet,recStart,recStop,weekBody,loadMsgs,get FR(){return FR},get AU(){return AU},get S(){return S},set S(v){S=v},frLoad,frPoll,renderFr,profilePush,cloudPush,chatName,cropPhoto,emailSheet,openFr,closeFr,save,setPage(p){frPage=p;renderFr()}};
+window.__dm={cloudSync,save,day,get frPage(){return frPage},get REPLY(){return REPLY},get MUTE(){return MUTE},checkUpd,toggleRx,msgSheet,recStart,recStop,weekBody,loadMsgs,get FR(){return FR},get AU(){return AU},get S(){return S},set S(v){S=v},frLoad,frPoll,renderFr,profilePush,cloudPush,chatName,cropPhoto,emailSheet,openFr,closeFr,save,setPage(p){frPage=p;renderFr()}};
 if(!APP){const uc=$("updC");if(uc)uc.closest("section").classList.add("hide")}
 lockNow();render();setTimeout(()=>{try{dvAuto()}catch(e){}},8000);try{renderAcct();cloudNative();if(signedIn())frPoll(true)}catch(e){}if(FIRST&&!S.done1)onboard();else if(APP&&S.settings.gps===undefined)setTimeout(locOffer,900);locTick(true);setTimeout(()=>$("vToday").classList.remove("enter"),1600);syncAlarms();sendLimits();pullUsage(true);setTimeout(checkUpd,2500);
 
