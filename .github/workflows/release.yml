@@ -1,0 +1,21 @@
+name: Release APK
+# When a tag like v2.20 is pushed, publish a GitHub release and attach planner/DayMate-<tag>.apk
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          APK="planner/DayMate-${TAG}.apk"
+          test -f "$APK" || { echo "Missing $APK"; exit 1; }
+          gh release create "$TAG" "$APK" --title "DayMate ${TAG}" --notes "DayMate ${TAG}" --verify-tag
