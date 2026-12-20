@@ -1029,7 +1029,7 @@ function syncAlarms(){
     for(let i=0;i<30;i++){const d=addDays(base,i),t=times(d),D=peek(key(d)),at=m=>d.getTime()+Math.round(m)*60000,near=i<8;
       if(adOn)PR.forEach(([k,n])=>{if(D.p[k]||!AD.pr[k])return;const nm=d.getDay()===5&&k==="dhuhr"?"Jumu'ah":n;list.push({t:at(t[k]),title:nm+" · Adhan",body:"It's time for "+n+". "+ADMSG[(i*5+PR.findIndex(x=>x[0]===k)+d.getDate())%ADMSG.length],adhan:k,len:AD.len})});
       if(r.pr)PR.forEach(([k,n])=>{if(D.p[k])return;if(adOn&&AD.pr[k]&&!(+r.before))return;const m=t[k]-(+r.before||0);
-        list.push({t:at(m),voice:vcK(+r.before?"time":"salah"),title:(d.getDay()===5&&k==="dhuhr"?"Jumu'ah":n)+(r.before?" in "+r.before+" min":" time"),body:(r.before?n+" at "+fmtTxt(t[k]):"It's time for "+n+" · "+fmtTxt(t[k]))+(S.settings.name?", "+S.settings.name:"")})});
+        list.push({t:at(m),voice:vcK(+r.before?"time":(k==="fajr"?"fajr":"salah")),title:(d.getDay()===5&&k==="dhuhr"?"Jumu'ah":n)+(r.before?" in "+r.before+" min":" time"),body:(r.before?n+" at "+fmtTxt(t[k]):"It's time for "+n+" · "+fmtTxt(t[k]))+(S.settings.name?", "+S.settings.name:"")})});
       if(!near)continue;
       if(r.pr&&(+r.end||0)>0)PR.forEach(([k,n])=>{if(D.p[k])return;const E=prEnd(t,k,d),m=E-(+r.end);if(m>t[k]+5)list.push({t:at(m),title:`${n} ends in ${r.end} min`,body:`Pray ${n} before ${fmtTxt(E)}`})});
       if(r.items){if(S.settings.adh!==false){if(adhState(D,"m")[0]<ADH.m.length)list.push({t:at(t.fajr+20),voice:vcK("time"),title:"Morning adhkar",body:"A few minutes of dhikr to start the day"});if(adhState(D,"e")[0]<ADH.e.length)list.push({t:at(t.asr+30),voice:vcK("time"),title:"Evening adhkar",body:"Your evening dhikr is waiting"})}
@@ -2255,7 +2255,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.19",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.20",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
@@ -2724,7 +2724,7 @@ function onboard(){
 // ---- v2.19 home at a glance, My goals, voice reminders ----
 const GOLT=[["hifz","📖","Hifz","ayahs","quran",1],["gym","💪","Gym / fitness","","gym",0],["read","📚","Reading","pages","read",1],["walk","🚶","Walking","","walk",0],["other","✏️","Other","","time",0]];
 const golT=t=>GOLT.find(x=>x[0]===t)||GOLT[4];
-function vcK(kind){if(!APP||S.settings.voice===false)return undefined;return (S.settings.gender==="f"?"f":"m")+"_time"}
+function vcK(kind){if(!APP||S.settings.voice===false)return undefined;const g=S.settings.gender==="f"?"f":"m";if(kind&&kind!=="time"){try{if(window.Android.voiceHas(g+"_"+kind))return g+"_"+kind}catch(e){}}return g+"_time"}
 function vcKind(n){n=String(n||"").toLowerCase();return /gym|workout|exercise|fitness|run\b|running/.test(n)?"gym":/quran|hifz|muraja|revision|tilawa/.test(n)?"quran":/read|book|study|class/.test(n)?"read":/walk/.test(n)?"walk":"time"}
 function golDays(g){const L=[],e=fromKey(g.end);for(let d=fromKey(g.start);d<=e;d=addDays(d,1))if(g.days.includes(d.getDay()))L.push(key(d));return L}
 function golStat(g,upto){const L=golDays(g),N=L.length,am=!!golT(g.type)[5],tot=Math.max(1,+g.total||1),base=am?Math.ceil(tot/Math.max(1,N)):1,tk=key(new Date());
