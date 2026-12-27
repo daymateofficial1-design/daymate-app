@@ -745,6 +745,10 @@ header .next .nxk{color:#e2b25a!important}
 <div class="wrap enter" id="vToday">
   <section id="glS"><div class="glhint hide" id="glHint"><span>👋 New here? Each box below is one part of DayMate. Tap a box to open it.</span><button id="glX" aria-label="Hide this tip">✕</button></div><h2>Your day at a glance</h2><div class="gld" id="gld"></div></section>
   <section>
+    <h2>Money</h2>
+    <div class="card"><div class="sub" id="mnT"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="mnAdd">+ Expense</button><button class="btn" id="mnOpen">Monthly report</button></div></div>
+  </section>
+  <section>
     <div class="card ram hide" id="ramC"></div>
     <h2>Quran hifz</h2>
     <div class="card" id="hifz"><div class="hz"><svg class="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="ringP" class="ringP" cx="35" cy="35" r="30" fill="none" stroke="var(--teal)" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 35 35)"/></svg><div id="hzT"></div></div><div id="hzF"></div></div>
@@ -937,10 +941,6 @@ header .next .nxk{color:#e2b25a!important}
   <section>
     <h2>Badges <span class="sub" id="bdgN" style="font-weight:500;font-size:13px"></span></h2>
     <div class="bdgs" id="bdg"></div><button class="btn full" id="bdgAll" style="margin-top:10px">See all badges</button>
-  </section>
-  <section>
-    <h2>Money</h2>
-    <div class="card"><div class="sub" id="mnT"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="mnAdd">+ Expense</button><button class="btn" id="mnOpen">Monthly report</button></div></div>
   </section>
   <section>
     <h2>Qada (missed prayers)</h2>
@@ -1213,7 +1213,7 @@ function hijri(d){const x=addDays(d,+(S.settings.hijriAdj||0));let r=null;
     const o={d:g("day"),m:g("month"),y:g("year")};if(o.d>=1&&o.d<=30&&o.m>=1&&o.m<=12&&o.y>1400&&o.y<1600)r=o}catch(e){}
   if(!r)r=hijriTab(x);return {txt:`${r.d} ${HM[r.m-1]} ${r.y} AH`,d:r.d,m:r.m,y:r.y}}
 function render(){
-  M=memo();
+  M=memo();try{renderMoney()}catch(e){}
   const d=fromKey(sel),isToday=sel===key(new Date());
   $("dt").firstChild.textContent=isToday?"Today, "+d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}):d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   const H=hijri(d),hj=H.txt;
@@ -1446,7 +1446,7 @@ function renderMe(){applyTheme();try{renderAcct()}catch(e){}
   const ks=Object.keys(S.days).sort(),first=ks.find(k=>(S.days[k].hifz||[]).length||Object.keys(S.days[k].p||{}).length);
   $("since").textContent=[signedIn()&&AU.uname?"@"+AU.uname:"",first?"since "+fromKey(first).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""].filter(Boolean).join(" · ")||"Your DayMate";$("pNm").textContent=(st.name||"").trim()||"Add your name";
   ["fxS","fxV","fxM","fxR"].forEach((id,i)=>{$(id).checked=(st.fx||{})[["snd","vib","msg","voice"][i]]!==false});
-  renderWeekly();renderBadges();renderQada();try{renderMoney()}catch(e){}
+  renderWeekly();renderBadges();renderQada();
   {const L=st.lock||{};$("lkB").textContent=L.mode==="pin"?"On · DayMate PIN":L.mode==="device"?"On · phone lock":"Off"}
   {const dl=Object.keys(S.days).filter(k=>S.days[k].deed).sort().reverse();$("gdSec").classList.toggle("hide",!dl.length);
    $("deeds").innerHTML=dl.slice(0,15).map(k=>`<li><span>${fromKey(k).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</span><span>${esc(S.days[k].deed)}</span></li>`).join("")}
@@ -1773,7 +1773,7 @@ function fixSheet(){const f=FIN();finForm("Add fixed expense",{pre:`<p class="no
    mid:`<p class="lbl" style="margin:14px 2px 6px">Due on day of month</p><input type="number" inputmode="numeric" id="fxDy" min="1" max="31" value="1">`,nl:"Note (optional)"},
   (a,n)=>{const nm=($("fxNm").value||"").trim();if(!nm){toast("Add a name");return}const day=Math.min(31,Math.max(1,parseInt($("fxDy").value)||1));
     f.fx.push({id:nid(),n:nm+(n?" · "+n:""),a,day,sm:nowM()});save();toast("Added "+nm);finSheet(nowM());renderMoney()},"")}
-function renderMoney(){const el=$("mnT");if(!el)return;const r=finMonth(nowM());el.textContent=(r.iv||r.tot)?`This month: spent ${rupee(r.tot)} · income ${rupee(r.iv)}`:"Track daily spending, income and EMIs."}
+function renderMoney(){const el=$("mnT");if(!el)return;const f=FIN(),r=finMonth(nowM()),td=f.exp.filter(e=>e.d===key(new Date())).reduce((a,e)=>a+(+e.a||0),0);el.innerHTML=(r.iv||r.tot)?`Today <b>${rupee(td)}</b> · This month <b>${rupee(r.tot)}</b>${r.iv?` of ${rupee(r.iv)} income`:""}`:"Track daily spending, income and EMIs."}
 $("mnAdd").onclick=expSheet;$("mnOpen").onclick=()=>finSheet(nowM());
 // app lock
 const hashPin=p=>{let h=2166136261;for(const c of "dm:"+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
@@ -2045,8 +2045,8 @@ function fav(uid,name,cls){const p=FR.prof[uid]||{},ph=p.photo&&/^data:image\/jp
   return `<span class="fav ${cls||""}" style="${ph?`background-image:url(${ph});background-size:cover`:`background:${gHue(uid)}`}">${ph?"":esc((name||p.name||"?").trim()[0]||"?").toUpperCase()}</span>`}
 const gav=(c,cls)=>`<span class="fav ${cls||""}" style="background:linear-gradient(135deg,#e2b25a,#b8862f);border-radius:16px">👥</span>`;
 const hm=t=>{const d=new Date(t),n=new Date();if(key(d)===key(n))return d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});if(key(d)===key(addDays(n,-1)))return "Yesterday";return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
-function openFr(p){frPage=p||"list";$("fr").classList.add("open");$("fr").setAttribute("aria-hidden","false");paintFab();renderFr();if(signedIn()){frLoad().then(()=>{if(frPage==="list")renderFr()});frPoll()}}
-function closeFr(){if(REC)recStop(false);if(AUP){AUP.a.pause();AUP=null}REPLY=null;$("fr").classList.remove("open");$("fr").setAttribute("aria-hidden","true");FR.cur=null;paintFab();frPoll()}
+let FRFROM="";function openFr(p){if(!$("fr").classList.contains("open")){const t=document.querySelector("#tabs button.on");FRFROM=t?t.dataset.v:""}frPage=p||"list";$("fr").classList.add("open");$("fr").setAttribute("aria-hidden","false");paintFab();renderFr();if(signedIn()){frLoad().then(()=>{if(frPage==="list")renderFr()});frPoll()}}
+function closeFr(){if(REC)recStop(false);if(AUP){AUP.a.pause();AUP=null}REPLY=null;$("fr").classList.remove("open");$("fr").setAttribute("aria-hidden","true");FR.cur=null;paintFab();frPoll();{const t=document.querySelector("#tabs button.on");if(FRFROM&&t&&t.dataset.v!==FRFROM)show(FRFROM);FRFROM=""}}
 function frBack(){if(REC)recStop(false);if(AUP){AUP.a.pause();AUP=null}if(frPage==="chat")REPLY=null;if(frPage==="list")closeFr();else{frPage=frPage==="board"?"chat":"list";if(frPage==="list")FR.cur=null;renderFr()}}
 const SNDI=`<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 20.5l18-8.5L3 3.5l2 7 8 1.5-8 1.5z"/></svg>`;
 const BK=`<button class="frbk" data-frb aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
@@ -2319,7 +2319,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.21",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.22",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
