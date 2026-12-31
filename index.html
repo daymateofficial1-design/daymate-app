@@ -719,6 +719,9 @@ header .next .nxk{color:#e2b25a!important}
 .gwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.gwk span{height:22px;border-radius:6px;background:var(--line);font-size:10px;display:grid;place-items:center;font-weight:700;opacity:.55}.gwk span.wsc{opacity:1}.gwk span.wdn{background:#0a8174;color:#fff;opacity:1}.gwk span.wms{background:#fde2c4;color:#b45309;opacity:1}.gwk span.wtd{box-shadow:inset 0 0 0 2px #e3a008;opacity:1}
 .gres{background:var(--soft);border-radius:14px;padding:12px;margin-top:12px;font-size:13.5px;line-height:1.45}.gres b{font-size:15px}
 .vcp{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vcp button{display:flex!important;justify-content:space-between!important;align-items:center;width:100%;gap:10px;text-align:left}.vcp button span:first-child{font-weight:700}.vcp button .sub{font-weight:500;text-align:right}
+.gmp{display:flex;justify-content:center;gap:34px;padding:14px 0 10px;border-radius:18px;background:linear-gradient(165deg,#15302b 0%,#182320 60%,#221f17 100%)}.gmp>div{display:flex;flex-direction:column;align-items:center;gap:4px}.gmp span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9fb8b1}.gmp2{flex-direction:row;gap:6px;padding:8px;border-radius:12px}
+.gms{min-height:22px;margin:10px 2px 8px;font-weight:700;font-size:14.5px}.gmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gmg button{height:36px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:13px;font-family:inherit;padding:0 4px}.gmg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+#tl .tag.gm,.tag.gm{background:#f6ecd6;color:#7a520b}.gyc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.gyd{width:30px;height:30px;margin:0 auto;border-radius:15px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;box-sizing:border-box}.gyd.on{background:var(--teal);border-color:var(--teal)}.gmiss{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--safsoft);border:1px solid #e6d3a3;font-size:15px}.gmiss .sub{color:#7a520b;font-size:13px}
 </style>
 </head>
 <body>
@@ -747,6 +750,10 @@ header .next .nxk{color:#e2b25a!important}
   <section>
     <h2>Money</h2>
     <div class="card"><div class="sub" id="mnT"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="mnAdd">+ Expense</button><button class="btn" id="mnOpen">Monthly report</button></div></div>
+  </section>
+  <section>
+    <h2>Gym</h2>
+    <div class="card"><div class="sub" id="gyT"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="gyOpen">Open gym log</button></div></div>
   </section>
   <section>
     <div class="card ram hide" id="ramC"></div>
@@ -1213,7 +1220,7 @@ function hijri(d){const x=addDays(d,+(S.settings.hijriAdj||0));let r=null;
     const o={d:g("day"),m:g("month"),y:g("year")};if(o.d>=1&&o.d<=30&&o.m>=1&&o.m<=12&&o.y>1400&&o.y<1600)r=o}catch(e){}
   if(!r)r=hijriTab(x);return {txt:`${r.d} ${HM[r.m-1]} ${r.y} AH`,d:r.d,m:r.m,y:r.y}}
 function render(){
-  M=memo();try{renderMoney()}catch(e){}
+  M=memo();try{renderMoney()}catch(e){}try{renderGym()}catch(e){}
   const d=fromKey(sel),isToday=sel===key(new Date());
   $("dt").firstChild.textContent=isToday?"Today, "+d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}):d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   const H=hijri(d),hj=H.txt;
@@ -1231,8 +1238,8 @@ function render(){
   const LV=D.leave||{},todayCats=[...new Set(S.items.filter(i=>i.days.includes(d.getDay())).map(i=>i.cat))],lvOn=todayCats.filter(c=>LV[c]);
   $("lvB").classList.toggle("hide",!todayCats.length);$("lvN").classList.toggle("hide",!lvOn.length);
   if(lvOn.length)$("lvNt").textContent=lvOn.join(", ")+(lvOn.length>1?" are":" is")+" on leave today. "+(lvOn.length>1?"These items":"Its items")+" won't count as missed.";
-  S.items.filter(i=>i.days.includes(d.getDay())).forEach(i=>rows.push({k:"t:"+i.id,m:toMin(i.time),name:i.name,cat:i.cat,st:D.done[i.id]?1:0,lv:!!LV[i.cat],bn:!!i.opt}));
-  (D.extra||[]).forEach(x=>rows.push({k:"x:"+x.id,m:toMin(x.time),name:x.name,cat:x.kind,st:D.done[x.id]?1:0,ex:1,bn:!!x.opt}));
+  S.items.filter(i=>i.days.includes(d.getDay())).forEach(i=>rows.push({k:"t:"+i.id,m:toMin(i.time),name:i.name,cat:i.cat,st:D.done[i.id]?1:0,lv:!!LV[i.cat],bn:!!i.opt,gy:isGym(i.name)}));
+  (D.extra||[]).forEach(x=>rows.push({k:"x:"+x.id,m:toMin(x.time),name:x.name,cat:x.kind,st:D.done[x.id]?1:0,ex:1,bn:!!x.opt,gy:isGym(x.name)}));
   {const hA0=(D.hifz||[]).reduce((a,h)=>a+h.b-h.a+1,0),tg0=+S.settings.target||0,dn=tg0?hA0>=tg0:hA0>0;
    rows.push({k:"h:hifz",m:toMin(S.settings.hifzTime||"05:30"),name:"Quran hifz",hz:1,st:dn?1:0,sub:tg0?`${hA0} of ${tg0} ayahs`:`${hA0} ayah${hA0===1?"":"s"} today`})}
   if(S.settings.adh!==false){const am=adhState(D,"m"),ae=adhState(D,"e");rows.push({k:"a:m",m:T.fajr+20,name:"Morning adhkar",adh:"m",c:am,st:am[0]===am[1]?1:0});rows.push({k:"a:e",m:T.asr+30,name:"Evening adhkar",adh:"e",c:ae,st:ae[0]===ae[1]?1:0})}
@@ -1264,8 +1271,9 @@ function render(){
     const lab=r.pr?(r.st===1?"✓":r.st===2?"Late":""):(r.st?"✓":"");
     const bt=r.bn?` <span class="tag bn">Bonus</span>`:"";
     const sub=r.ms?`<span class="tag ms">Missed today</span> <span class="msn">time ended ${fmtTxt(r.endW)}</span>`:r.pr?(r.st===1?"Prayed on time":r.st===2?"Prayed late":((nu?"Tap the circle when prayed":"")+(isToday&&nm<r.end&&nm>=r.m?`${nu?" · ":""}<span class="endt">ends ${fmtTxt(r.end)}</span>`:""))):(r.ex?`<span class="tag mt">${esc(r.cat)}</span>${bt} <button class="btn sm" data-del="${r.k.slice(2)}" style="min-height:28px;padding:0 8px;margin-left:4px">Remove</button>`:`<span class="tag">${esc(r.cat||"")}</span>${bt}${r.gs?" "+esc(r.gs):""}${r.rt?(r.st?"":`${r.rp?` ${r.rp} of ${RTB.length}`:""} · <button class="linkb" data-rtb>Read ›</button>`):""}`);
+    const sub2=sub+(r.gy&&!r.ms?gymSub(r):"");
     const snh=r.sn?`<div class="snw">${r.sn.map(x=>`<button class="snc${x.on?" on":""}" data-k="t:__sn_${x.id}" aria-label="${esc(x.nm)}">${x.on?"✓":"○"} ${x.lab}</button>`).join("")}</div>`:"";
-    return `<li style="--i:${ri}" class="row${r.pr?" pr":""}${r.bn?" bonus":""}${r.ms?" missed":""}${past}${!r.pr&&r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm"${r.rt?" data-rtb":""}>${rowIc(r)}${esc(r.name)}</div>${sub?`<div class="sub">${sub}</div>`:""}${snh}</div><button class="${c}" data-k="${r.k}" aria-label="Mark ${esc(r.name)}">${lab}</button></li>`;
+    return `<li style="--i:${ri}" class="row${r.pr?" pr":""}${r.bn?" bonus":""}${r.ms?" missed":""}${past}${!r.pr&&r.st?" done":""}"><div class="t">${fmt(r.m)}</div><div><div class="nm"${r.rt?" data-rtb":""}>${rowIc(r)}${esc(r.name)}</div>${sub2?`<div class="sub">${sub2}</div>`:""}${snh}</div><button class="${c}" data-k="${r.k}" aria-label="Mark ${esc(r.name)}">${lab}</button></li>`;
   }).join("");
   {const vis=rows.filter(r=>!(doFold&&!SHOWDONE&&fold(r))),L=[...$("tl").children].filter(li=>!li.hasAttribute("data-fold"));L.forEach((li,i)=>{if(vis[i])li.dataset.rk=vis[i].k})}
   // meters
@@ -1715,6 +1723,52 @@ function renderQada(){const Q=S.qada||{};const tot=PR.reduce((a,[k])=>a+(Q[k]|0)
   $("qdL").innerHTML=PR.map(([k,n])=>`<div class="qdr"><span>${n}</span><button class="btn sm" data-qm="${k}" aria-label="Remove one">−</button><b>${Q[k]|0}</b><button class="btn sm" data-qp="${k}" aria-label="Add one">+</button><button class="btn sm pri" data-qd="${k}"${Q[k]?"":" disabled"}>Made up ✓</button></div>`).join("");
   const y=key(addDays(new Date(),-1)),Y=S.days[y];let miss=[];if(Y&&!Y.qadaChk)miss=PR.filter(([k])=>!Y.p[k]).map(x=>x[1]);
   $("qdY").classList.toggle("hide",!miss.length);if(miss.length)$("qdYt").textContent=`Yesterday ${miss.length} prayer${miss.length>1?"s were":" was"} not ticked (${miss.join(", ")}). Add to qada?`}
+// ---- Gym muscles (v2.23)
+const GYM_SVG={"sil": "<g id=\"bsil\"><ellipse cx=\"80\" cy=\"24\" rx=\"14\" ry=\"18\"/><path d=\"M69 36 L71 60 Q80 66 89 60 L91 36 Z\"/><path d=\"M71 58 Q54 59 42 65 Q32 71 32 86 Q34 112 44 134 Q50 152 54 176 L56 188 Q80 196 104 188 L106 176 Q110 152 116 134 Q126 112 128 86 Q128 71 118 65 Q106 59 89 58 Z\"/><g><path d=\"M34 66 Q21 72 19 90 L15 134 Q17 144 28 144 L40 138 L45 92 Q46 76 40 68 Z\"/><path d=\"M16 138 L11 202 Q13 210 21 210 L28 203 L38 140 Q27 134 16 138 Z\"/><path d=\"M11 206 Q7 224 13 236 Q21 241 26 233 L28 206 Z\"/></g><g transform=\"translate(160 0) scale(-1 1)\"><path d=\"M34 66 Q21 72 19 90 L15 134 Q17 144 28 144 L40 138 L45 92 Q46 76 40 68 Z\"/><path d=\"M16 138 L11 202 Q13 210 21 210 L28 203 L38 140 Q27 134 16 138 Z\"/><path d=\"M11 206 Q7 224 13 236 Q21 241 26 233 L28 206 Z\"/></g><g><path d=\"M52 178 Q44 208 50 262 L72 264 Q74 224 80 194 Z\"/><path d=\"M51 262 Q46 290 52 312 L56 336 L69 336 L72 312 Q76 290 72 262 Z\"/><ellipse cx=\"62\" cy=\"346\" rx=\"12\" ry=\"6\"/></g><g transform=\"translate(160 0) scale(-1 1)\"><path d=\"M52 178 Q44 208 50 262 L72 264 Q74 224 80 194 Z\"/><path d=\"M51 262 Q46 290 52 312 L56 336 L69 336 L72 312 Q76 290 72 262 Z\"/><ellipse cx=\"62\" cy=\"346\" rx=\"12\" ry=\"6\"/></g></g>", "M": {"f": {"neck": "<path d=\"M70 38 L69.5 58 Q75 63 80 62 L80 38 Z\"/><path d=\"M70 38 L69.5 58 Q75 63 80 62 L80 38 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "traps": "<path d=\"M71 60 Q58 60 47 66 Q46 70 50 72 Q62 68 71 66 Z\"/><path d=\"M71 60 Q58 60 47 66 Q46 70 50 72 Q62 68 71 66 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "shoulders": "<path d=\"M47 66 Q35 70 33 84 Q34 95 40 99 Q46 91 48 81 Q50 73 48 68 Z\"/><path d=\"M47 66 Q35 70 33 84 Q34 95 40 99 Q46 91 48 81 Q50 73 48 68 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "chest": "<path d=\"M50 76 Q63 71 79 79 L79 113 Q64 121 51 109 Q45 92 50 76 Z\"/><path d=\"M50 76 Q63 71 79 79 L79 113 Q64 121 51 109 Q45 92 50 76 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "biceps": "<path d=\"M26 84 Q22 100 23 120 Q28 130 36 126 Q41 108 40 90 Q36 80 26 84 Z\"/><path d=\"M26 84 Q22 100 23 120 Q28 130 36 126 Q41 108 40 90 Q36 80 26 84 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "forearms": "<path d=\"M18 148 L14 196 Q18 204 24 198 L32 150 Q26 144 18 148 Z\"/><path d=\"M18 148 L14 196 Q18 204 24 198 L32 150 Q26 144 18 148 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "obliques": "<path d=\"M46 118 L58 126 L60 158 Q52 160 48 152 Q44 136 46 118 Z\"/><path d=\"M46 118 L58 126 L60 158 Q52 160 48 152 Q44 136 46 118 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "abs": "<rect x=\"70\" y=\"122\" width=\"9\" height=\"17\" rx=\"4\"/><rect x=\"70\" y=\"141\" width=\"9\" height=\"17\" rx=\"4\"/><rect x=\"70\" y=\"160\" width=\"9\" height=\"17\" rx=\"4\"/><rect x=\"70\" y=\"122\" width=\"9\" height=\"17\" rx=\"4\" transform=\"translate(160 0) scale(-1 1)\"/><rect x=\"70\" y=\"141\" width=\"9\" height=\"17\" rx=\"4\" transform=\"translate(160 0) scale(-1 1)\"/><rect x=\"70\" y=\"160\" width=\"9\" height=\"17\" rx=\"4\" transform=\"translate(160 0) scale(-1 1)\"/>", "outerthigh": "<path d=\"M53 180 L58 182 Q54 200 54 222 Q54 244 56 262 L51 262 Q48.5 240 49 220 Q49 198 53 180 Z\"/><path d=\"M53 180 L58 182 Q54 200 54 222 Q54 244 56 262 L51 262 Q48.5 240 49 220 Q49 198 53 180 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "quads": "<path d=\"M55 192 Q54 224 57 256 L62 261 Q63 232 63 196 Z\"/><path d=\"M63 194 L69 202 Q70 228 68 250 Q66 256 64 252 Q61 226 63 194 Z\"/><path d=\"M69 236 Q68 250 66 261 Q70 264 72 261 Q73 246 75 238 Z\"/><path d=\"M55 192 Q54 224 57 256 L62 261 Q63 232 63 196 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M63 194 L69 202 Q70 228 68 250 Q66 256 64 252 Q61 226 63 194 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M69 236 Q68 250 66 261 Q70 264 72 261 Q73 246 75 238 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "innerthigh": "<path d=\"M80 194 L76 236 L70 232 L70 204 L74 196 Z\"/><path d=\"M80 194 L76 236 L70 232 L70 204 L74 196 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "calves": "<path d=\"M50 272 Q47 292 53 312 L58 306 Q55 290 57 274 Z\"/><path d=\"M71 272 Q73 292 69 310 L65 304 Q67 290 66 274 Z\"/><path d=\"M50 272 Q47 292 53 312 L58 306 Q55 290 57 274 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M71 272 Q73 292 69 310 L65 304 Q67 290 66 274 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "_ln": "<path d=\"M80 76 L80 114\"/><path d=\"M80 120 L80 178\"/><ellipse cx=\"62\" cy=\"266\" rx=\"6\" ry=\"4.5\"/><ellipse cx=\"98\" cy=\"266\" rx=\"6\" ry=\"4.5\"/>"}, "b": {"neck": "<path d=\"M70 38 L69.5 58 Q75 62 80 60 L80 38 Z\"/><path d=\"M70 38 L69.5 58 Q75 62 80 60 L80 38 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "traps": "<path d=\"M71 58 Q56 60 46 67 Q50 74 57 81 Q64 88 66 98 Q70 114 80 130 L80 60 Z\"/><path d=\"M71 58 Q56 60 46 67 Q50 74 57 81 Q64 88 66 98 Q70 114 80 130 L80 60 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "shoulders": "<path d=\"M47 66 Q35 70 33 84 Q34 95 40 99 Q46 91 48 81 Q50 73 48 68 Z\"/><path d=\"M47 66 Q35 70 33 84 Q34 95 40 99 Q46 91 48 81 Q50 73 48 68 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "upperback": "<path d=\"M49 82 Q56 80 60 88 Q61 100 54 106 Q47 98 49 82 Z\"/><path d=\"M49 82 Q56 80 60 88 Q61 100 54 106 Q47 98 49 82 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "lats": "<path d=\"M44 102 Q54 104 62 116 Q66 132 62 150 L56 152 Q46 136 42 118 Q40 106 44 102 Z\"/><path d=\"M44 102 Q54 104 62 116 Q66 132 62 150 L56 152 Q46 136 42 118 Q40 106 44 102 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "lowerback": "<path d=\"M80 132 Q68 134 66 148 Q66 160 68 172 L80 178 Z\"/><path d=\"M80 132 Q68 134 66 148 Q66 160 68 172 L80 178 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "triceps": "<path d=\"M24 84 Q20 102 22 124 Q28 134 36 128 Q42 108 40 90 Q36 80 24 84 Z\"/><path d=\"M24 84 Q20 102 22 124 Q28 134 36 128 Q42 108 40 90 Q36 80 24 84 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "forearms": "<path d=\"M18 148 L14 196 Q18 204 24 198 L32 150 Q26 144 18 148 Z\"/><path d=\"M18 148 L14 196 Q18 204 24 198 L32 150 Q26 144 18 148 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "glutes": "<path d=\"M56 174 Q52 192 58 206 Q70 214 80 208 L80 178 Q68 176 56 174 Z\"/><path d=\"M56 174 Q52 192 58 206 Q70 214 80 208 L80 178 Q68 176 56 174 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "outerthigh": "<path d=\"M52 168 Q48 178 49 192 Q56 194 60 186 Q60 174 52 168 Z\"/><path d=\"M50 196 Q48.5 214 49 236 Q50 252 51 262 L55 262 Q54 244 54 222 Q54 206 56 196 Z\"/><path d=\"M52 168 Q48 178 49 192 Q56 194 60 186 Q60 174 52 168 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M50 196 Q48.5 214 49 236 Q50 252 51 262 L55 262 Q54 244 54 222 Q54 206 56 196 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "hamstrings": "<path d=\"M56 212 Q54 234 57 256 L63 258 Q64 234 64 214 Z\"/><path d=\"M64 214 Q65 236 64 258 L70 256 Q72 234 70 214 Z\"/><path d=\"M56 212 Q54 234 57 256 L63 258 Q64 234 64 214 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M64 214 Q65 236 64 258 L70 256 Q72 234 70 214 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "innerthigh": "<path d=\"M80 212 L75 238 L70 236 L70 216 Z\"/><path d=\"M80 212 L75 238 L70 236 L70 216 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "calves": "<path d=\"M52 270 Q47 292 54 312 L61 308 Q60 290 60 270 Z\"/><path d=\"M62 270 Q62 292 64 308 L70 310 Q74 290 70 270 Z\"/><path d=\"M54 314 L68 314 L66 332 L57 332 Z\"/><path d=\"M52 270 Q47 292 54 312 L61 308 Q60 290 60 270 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M62 270 Q62 292 64 308 L70 310 Q74 290 70 270 Z\" transform=\"translate(160 0) scale(-1 1)\"/><path d=\"M54 314 L68 314 L66 332 L57 332 Z\" transform=\"translate(160 0) scale(-1 1)\"/>", "_ln": "<path d=\"M80 62 L80 178\"/><path d=\"M62 262 Q62 268 66 270\"/><path d=\"M98 262 Q98 268 94 270\"/>"}}};
+const MUSC=[["chest","Chest"],["shoulders","Shoulders"],["traps","Traps"],["neck","Neck"],["upperback","Upper back"],["lats","Lats"],["lowerback","Lower back"],["biceps","Biceps"],["triceps","Triceps"],["forearms","Forearms"],["abs","Abs"],["obliques","Obliques"],["glutes","Glutes"],["quads","Quads"],["hamstrings","Hamstrings"],["outerthigh","Outer thigh"],["innerthigh","Inner thigh"],["calves","Calves"],["cardio","Cardio"]];
+const MN=Object.fromEntries(MUSC);
+const isGym=n=>/gym|workout|exercise|fitness/i.test(String(n||""));
+function gymDefs(){if(document.getElementById("gymDefs"))return;const d=document.createElement("div");d.id="gymDefs";d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
+  d.innerHTML=`<svg width="0" height="0" aria-hidden="true"><defs><filter id="mglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="bsg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="360"><stop offset="0" stop-color="#33574e"/><stop offset="1" stop-color="#1c3631"/></linearGradient>${GYM_SVG.sil}</defs></svg>`;document.body.appendChild(d)}
+function bodySvg(lit,view,h){gymDefs();lit=new Set(lit||[]);const w=Math.round(h*160/360);
+  const one=v=>{const M=GYM_SVG.M[v];let g="";for(const id in M){if(id==="_ln")continue;const on=lit.has(id);g+=`<g fill="${on?"#f0b44c":"rgba(255,255,255,0.05)"}" stroke="${on?"#ffd88a":"rgba(165,200,190,0.5)"}"${on?' filter="url(#mglow)"':""}>${M[id]}</g>`}
+    return `<svg viewBox="0 0 160 360" width="${w}" height="${h}" aria-hidden="true"><use href="#bsil" fill="url(#bsg)"/><g stroke-width="0.7" stroke-linejoin="round">${g}<g fill="none" stroke="rgba(165,200,190,0.35)" stroke-width="0.6">${M._ln}</g></g></svg>`};
+  return view==="f"?one("f"):view==="b"?one("b"):one("f")+one("b")}
+function gymSub(r){const g=peek(sel).gm||[],tg=g.map(m=>`<span class="tag gm">${MN[m]||esc(m)}</span>`).join("");
+  return r.st?`<div style="margin-top:5px">${tg}${g.length?" ":""}<button class="linkb" data-gmx>${g.length?"Change muscles":"What did you train?"}</button> · <button class="linkb" data-gml>Gym log</button></div>`:`<div style="margin-top:3px"><button class="linkb" data-gml>Gym log</button></div>`}
+function gymSheet(dk){dk=dk||sel;const D=day(dk);let pick=(D.gm||[]).slice();
+  sheet(`<h3>What did you train?</h3><p class="note" style="margin:-4px 0 10px">${dk===key(new Date())?"Pick one or more muscles.":"For "+esc(fromKey(dk).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))+". Pick one or more muscles."}</p>
+  <div class="gmp" id="gmP"></div><div class="gms" id="gmS"></div>
+  <div class="gmg" id="gmG">${MUSC.map(([id,n])=>`<button type="button" data-gm="${id}">${n}</button>`).join("")}</div>
+  <button class="btn pri full" id="gmSv" style="margin-top:12px">Save</button><button class="btn full" id="gmSk" style="margin-top:6px">Skip for now</button>`);
+  const paint=()=>{const lit=pick.filter(x=>x!=="cardio");
+    $("gmP").innerHTML=`<div>${bodySvg(lit,"f",165)}<span>Front</span></div><div>${bodySvg(lit,"b",165)}<span>Back</span></div>`;
+    $("gmS").textContent=pick.length?MUSC.filter(([id])=>pick.includes(id)).map(x=>x[1]).join(" · "):"Nothing picked yet";
+    $("gmG").querySelectorAll("button").forEach(b=>{const on=pick.includes(b.dataset.gm);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
+  paint();
+  $("sh").onclick=e=>{const b=e.target.closest("[data-gm]");if(b){const id=b.dataset.gm,i=pick.indexOf(id);if(i<0)pick.push(id);else pick.splice(i,1);paint();return}
+    if(e.target.closest("#gmSv")){if(pick.length)D.gm=pick.slice();else delete D.gm;save();close();render();if(pick.length){toast("Saved");fx("tick")}return}
+    if(e.target.closest("#gmSk")){close()}};
+}
+function gymLog(){gymDefs();const t=new Date(),ks=[];for(let i=0;i<7;i++)ks.push(key(addDays(t,-i)));
+  const did=k=>{const D=peek(k);return !!((D.gm&&D.gm.length)||S.items.some(i=>isGym(i.name)&&D.done[i.id])||(D.extra||[]).some(x=>isGym(x.name)&&D.done[x.id]))};
+  const strip=ks.slice().reverse().map(k=>{const d=fromKey(k),on=did(k);return `<div style="text-align:center"><div class="sub" style="font-size:11px">${["S","M","T","W","T","F","S"][d.getDay()]}</div><div class="sub" style="font-size:11px;margin-bottom:4px">${d.getDate()}</div><div class="gyd${on?" on":""}">${on?"✓":""}</div></div>`}).join("");
+  const wk=new Set();ks.forEach(k=>(peek(k).gm||[]).forEach(m=>wk.add(m)));
+  const miss=MUSC.filter(([id])=>id!=="cardio"&&!wk.has(id)).map(x=>x[1]);
+  const logd=Object.keys(S.days).filter(k=>(S.days[k].gm||[]).length).sort().reverse().slice(0,60);
+  const nog=ks.filter(k=>did(k)&&!(peek(k).gm||[]).length);
+  const lab=k=>{const d=fromKey(k);return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+(k===ks[0]?"":"")};
+  const card=k=>{const g=peek(k).gm,mm=MUSC.filter(([id])=>g.includes(id)).map(x=>`<span class="tag gm" style="font-size:12px;padding:2px 9px;margin:0">${x[1]}</span>`).join("");
+    return `<div class="gyc"><div class="gmp gmp2">${bodySvg(g.filter(x=>x!=="cardio"),"both",96)}</div><div style="flex:1;min-width:0"><div><b>${lab(k)}</b>${k===ks[0]?` <span class="tag">Today</span>`:""}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${mm}</div><button class="linkb" data-gmadd="${k}" style="margin-top:8px">Change</button></div></div>`};
+  sheet(`<h3>Gym log</h3>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 4px">${strip}</div>
+  ${logd.length||nog.length?"":`<p class="note" style="text-align:center;margin:18px 0">No muscles saved yet. Tick Gym and pick what you trained.</p>`}
+  ${nog.map(k=>`<div class="gyc"><div style="flex:1"><b>${lab(k)}</b><div class="sub">Gym done. Muscles not added.</div></div><button class="btn sm" data-gmadd="${k}">Add</button></div>`).join("")}
+  ${logd.length?`<p class="lbl" style="margin:14px 2px 6px">Day by day</p>${logd.map(card).join("")}`:""}
+  ${logd.length&&miss.length?`<div class="gmiss"><div class="sub" style="font-weight:700">Not trained in the last 7 days</div><div style="font-weight:600;margin-top:2px">${miss.join(" · ")}</div></div>`:""}
+  <button class="btn full" data-close style="margin-top:14px">Close</button>`);
+  $("sh").onclick=e=>{const a=e.target.closest("[data-gmadd]");if(a){gymSheet(a.dataset.gmadd);return}if(e.target.closest("[data-close]"))close()};
+}
 // ---- Money (v2.21)
 const FIN=()=>{const f=S.fin||(S.fin={});f.exp=f.exp||[];f.inc=f.inc||[];f.fx=f.fx||[];f.cats=f.cats||[];return f};
 const FCAT=["Family","Personal","With friends","Food","Travel","Bills","Other"];
@@ -1774,6 +1828,10 @@ function fixSheet(){const f=FIN();finForm("Add fixed expense",{pre:`<p class="no
   (a,n)=>{const nm=($("fxNm").value||"").trim();if(!nm){toast("Add a name");return}const day=Math.min(31,Math.max(1,parseInt($("fxDy").value)||1));
     f.fx.push({id:nid(),n:nm+(n?" · "+n:""),a,day,sm:nowM()});save();toast("Added "+nm);finSheet(nowM());renderMoney()},"")}
 function renderMoney(){const el=$("mnT");if(!el)return;const f=FIN(),r=finMonth(nowM()),td=f.exp.filter(e=>e.d===key(new Date())).reduce((a,e)=>a+(+e.a||0),0);el.innerHTML=(r.iv||r.tot)?`Today <b>${rupee(td)}</b> · This month <b>${rupee(r.tot)}</b>${r.iv?` of ${rupee(r.iv)} income`:""}`:"Track daily spending, income and EMIs."}
+function renderGym(){const el=$("gyT");if(!el)return;const ks=Object.keys(S.days).filter(k=>(S.days[k].gm||[]).length).sort(),t=new Date(),wk=[];for(let i=0;i<7;i++)wk.push(key(addDays(t,-i)));
+  const n=wk.filter(k=>(peek(k).gm||[]).length).length,l=ks[ks.length-1];
+  el.innerHTML=l?`Last: <b>${l===wk[0]?"Today":l===wk[1]?"Yesterday":esc(fromKey(l).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))}</b> · ${S.days[l].gm.map(m=>MN[m]||esc(m)).join(", ")}<br><span style="color:var(--mut)">${n} workout${n===1?"":"s"} in the last 7 days</span>`:"Tick Gym on your plan, then pick the muscles you trained."}
+$("gyOpen").onclick=()=>gymLog();
 $("mnAdd").onclick=expSheet;$("mnOpen").onclick=()=>finSheet(nowM());
 // app lock
 const hashPin=p=>{let h=2166136261;for(const c of "dm:"+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
@@ -2319,7 +2377,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.22",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.23",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
@@ -2940,6 +2998,7 @@ $("tl").onclick=e=>{
   if(e.target.closest("[data-hzgo]")){$("hifz").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});popEl(".hz .ring");return}
   const del=e.target.closest("[data-del]");
   if(del){const D=day(sel);D.extra=D.extra.filter(x=>x.id!==del.dataset.del);delete D.done[del.dataset.del];save();render();return}
+  if(e.target.closest("[data-gmx]")){gymSheet(sel);return}if(e.target.closest("[data-gml]")){gymLog();return}
   const b=e.target.closest("[data-k]");if(!b)return;
   const [t,id]=b.dataset.k.split(":"),D=day(sel);
   if(t==="p"){D.p[id]=((D.p[id]||0)+1)%3;if(!D.p[id])delete D.p[id]}
@@ -2951,6 +3010,7 @@ $("tl").onclick=e=>{
   if(t==="p"){if(D.p[id]===1&&PR.every(([k])=>D.p[k]===1)){burst(nb,1);fx("win");cheer(nb,"allpray")}else if(D.p[id]===1){burst(nb);fx("pray");cheer(nb,"pray")}else if(D.p[id]===2){burst(nb);fx("late");cheer(nb,"late")}else fx("untick")}
   else if(D.done[id]){const m=$("mT").textContent.match(/^(\d+)\/(\d+)/);if(m&&+m[2]>0&&m[1]===m[2]&&!document.querySelector(`[data-k="${b.dataset.k}"]`).closest(".bonus,.snc")){burst(nb,1);fx("win");cheer(nb,"all")}else{burst(nb);fx("tick");cheer(nb,"task")}}
   else fx("untick");
+  if(t==="t"||t==="x"){const it=S.items.find(i=>i.id===id)||(D.extra||[]).find(x=>x.id===id);if(it&&isGym(it.name)){if(D.done[id]){if(!(D.gm||[]).length)setTimeout(()=>{if(!$("sheet").classList.contains("open"))gymSheet(sel)},500)}else if(D.gm){delete D.gm;save();render()}}}
 };
 $("hifz").addEventListener("change",e=>{
   if(e.target.id==="hS"){S.cur.s=+e.target.value;S.cur.picked=1;save();render()}
