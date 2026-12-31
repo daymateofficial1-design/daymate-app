@@ -720,7 +720,7 @@ header .next .nxk{color:#e2b25a!important}
 .gres{background:var(--soft);border-radius:14px;padding:12px;margin-top:12px;font-size:13.5px;line-height:1.45}.gres b{font-size:15px}
 .vcp{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vcp button{display:flex!important;justify-content:space-between!important;align-items:center;width:100%;gap:10px;text-align:left}.vcp button span:first-child{font-weight:700}.vcp button .sub{font-weight:500;text-align:right}
 .gmp{display:flex;justify-content:center;gap:34px;padding:14px 0 10px;border-radius:18px;background:linear-gradient(165deg,#15302b 0%,#182320 60%,#221f17 100%)}.gmp>div{display:flex;flex-direction:column;align-items:center;gap:4px}.gmp span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9fb8b1}.gmp2{flex-direction:row;gap:6px;padding:8px;border-radius:12px}
-.gms{min-height:22px;margin:10px 2px 8px;font-weight:700;font-size:14.5px}.gmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gmg button{height:36px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:13px;font-family:inherit;padding:0 4px}.gmg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+#gmP [data-mid]{cursor:pointer}.gms{min-height:22px;margin:10px 2px 8px;font-weight:700;font-size:14.5px}.gmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gmg button{height:36px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:13px;font-family:inherit;padding:0 4px}.gmg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
 #tl .tag.gm,.tag.gm{background:#f6ecd6;color:#7a520b}.gyc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.gyd{width:30px;height:30px;margin:0 auto;border-radius:15px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;box-sizing:border-box}.gyd.on{background:var(--teal);border-color:var(--teal)}.gmiss{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--safsoft);border:1px solid #e6d3a3;font-size:15px}.gmiss .sub{color:#7a520b;font-size:13px}
 </style>
 </head>
@@ -1731,14 +1731,14 @@ const isGym=n=>/gym|workout|exercise|fitness/i.test(String(n||""));
 function gymDefs(){if(document.getElementById("gymDefs"))return;const d=document.createElement("div");d.id="gymDefs";d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
   d.innerHTML=`<svg width="0" height="0" aria-hidden="true"><defs><filter id="mglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="bsg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="360"><stop offset="0" stop-color="#33574e"/><stop offset="1" stop-color="#1c3631"/></linearGradient>${GYM_SVG.sil}</defs></svg>`;document.body.appendChild(d)}
 function bodySvg(lit,view,h){gymDefs();lit=new Set(lit||[]);const w=Math.round(h*160/360);
-  const one=v=>{const M=GYM_SVG.M[v];let g="";for(const id in M){if(id==="_ln")continue;const on=lit.has(id);g+=`<g fill="${on?"#f0b44c":"rgba(255,255,255,0.05)"}" stroke="${on?"#ffd88a":"rgba(165,200,190,0.5)"}"${on?' filter="url(#mglow)"':""}>${M[id]}</g>`}
+  const one=v=>{const M=GYM_SVG.M[v];let g="";for(const id in M){if(id==="_ln")continue;const on=lit.has(id);g+=`<g data-mid="${id}" fill="${on?"#f0b44c":"rgba(255,255,255,0.05)"}" stroke="${on?"#ffd88a":"rgba(165,200,190,0.5)"}"${on?' filter="url(#mglow)"':""}>${M[id]}</g>`}
     return `<svg viewBox="0 0 160 360" width="${w}" height="${h}" aria-hidden="true"><use href="#bsil" fill="url(#bsg)"/><g stroke-width="0.7" stroke-linejoin="round">${g}<g fill="none" stroke="rgba(165,200,190,0.35)" stroke-width="0.6">${M._ln}</g></g></svg>`};
   return view==="f"?one("f"):view==="b"?one("b"):one("f")+one("b")}
 function gymSub(r){const g=peek(sel).gm||[],tg=g.map(m=>`<span class="tag gm">${MN[m]||esc(m)}</span>`).join("");
   return r.st?`<div style="margin-top:5px">${tg}${g.length?" ":""}<button class="linkb" data-gmx>${g.length?"Change muscles":"What did you train?"}</button> · <button class="linkb" data-gml>Gym log</button></div>`:`<div style="margin-top:3px"><button class="linkb" data-gml>Gym log</button></div>`}
 function gymSheet(dk){dk=dk||sel;const D=day(dk);let pick=(D.gm||[]).slice();
   sheet(`<h3>What did you train?</h3><p class="note" style="margin:-4px 0 10px">${dk===key(new Date())?"Pick one or more muscles.":"For "+esc(fromKey(dk).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))+". Pick one or more muscles."}</p>
-  <div class="gmp" id="gmP"></div><div class="gms" id="gmS"></div>
+  <div class="gmp" id="gmP"></div><p class="note" style="margin:6px 2px 0;text-align:center">Tap a muscle on the body, or pick from the list below.</p><div class="gms" id="gmS"></div>
   <div class="gmg" id="gmG">${MUSC.map(([id,n])=>`<button type="button" data-gm="${id}">${n}</button>`).join("")}</div>
   <button class="btn pri full" id="gmSv" style="margin-top:12px">Save</button><button class="btn full" id="gmSk" style="margin-top:6px">Skip for now</button>`);
   const paint=()=>{const lit=pick.filter(x=>x!=="cardio");
@@ -1746,7 +1746,9 @@ function gymSheet(dk){dk=dk||sel;const D=day(dk);let pick=(D.gm||[]).slice();
     $("gmS").textContent=pick.length?MUSC.filter(([id])=>pick.includes(id)).map(x=>x[1]).join(" · "):"Nothing picked yet";
     $("gmG").querySelectorAll("button").forEach(b=>{const on=pick.includes(b.dataset.gm);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
   paint();
-  $("sh").onclick=e=>{const b=e.target.closest("[data-gm]");if(b){const id=b.dataset.gm,i=pick.indexOf(id);if(i<0)pick.push(id);else pick.splice(i,1);paint();return}
+  $("sh").onclick=e=>{const tg=id=>{const i=pick.indexOf(id);if(i<0)pick.push(id);else pick.splice(i,1);paint();$("gmS").textContent=(i<0?"Added: ":"Removed: ")+MN[id]+" · "+(pick.length?MUSC.filter(([x])=>pick.includes(x)).map(x=>x[1]).join(", "):"nothing picked")};
+    const m=e.target.closest("[data-mid]");if(m){tg(m.dataset.mid);return}
+    const b=e.target.closest("[data-gm]");if(b){const id=b.dataset.gm,i=pick.indexOf(id);if(i<0)pick.push(id);else pick.splice(i,1);paint();return}
     if(e.target.closest("#gmSv")){if(pick.length)D.gm=pick.slice();else delete D.gm;save();close();render();if(pick.length){toast("Saved");fx("tick")}return}
     if(e.target.closest("#gmSk")){close()}};
 }
@@ -2377,7 +2379,7 @@ function musJump(){const cs=pgSur(MUP),cj=pgJuz(MUP);
 try{if(S.mus)$("musL").textContent="Continue: page "+S.mus+" · "+SUR[pgSur(S.mus)][0]}catch(e){}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mus]");if(!m)return;e.preventDefault();const v=m.dataset.mus;openMus(v==="last"?S.mus||1:+v)});
 // ---------- v2.9 in-app update ----------
-const APPV="2.23",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
+const APPV="2.24",UPD_API="https://api.github.com/repos/daymateofficial1-design/daymate-app/releases/latest";
 const vNum=v=>String(v||"").replace(/^v/i,"").split(".").map(x=>parseInt(x)||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);
 let UPD=null;
 async function checkUpd(force){if(!APP&&!force)return;const now=Date.now(),L=S.upd||{};if(!force&&L.at&&now-L.at<30*60e3){if(L.v&&vNum(L.v)>vNum(APPV))showUpd(L);return}
